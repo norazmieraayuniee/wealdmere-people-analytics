@@ -1,0 +1,67 @@
+{
+  "name": "Wealdmere Weald and Mere",
+  "dataColors": ["#2B78A8", "#D2742F", "#9C5FA6", "#4E9A6E", "#7FA9C6", "#E2A779", "#C2A3C9", "#8FBFA3"],
+  "background": "#FFFFFF",
+  "foreground": "#4A4A4A",
+  "tableAccent": "#2B78A8",
+  "good": "#1F7A8C",
+  "neutral": "#8C6510",
+  "bad": "#B8452F",
+  "maximum": "#2B78A8",
+  "center": "#EDEAE3",
+  "minimum": "#D2742F",
+  "null": "#9AA5AB",
+  "hyperlink": "#2B78A8",
+  "visitedHyperlink": "#9C5FA6",
+  "textClasses": {
+    "callout": { "fontSize": 26, "fontFace": "Segoe UI Semibold", "color": "#4A4A4A" },
+    "title": { "fontSize": 12, "fontFace": "Segoe UI Semibold", "color": "#4A4A4A" },
+    "header": { "fontSize": 12, "fontFace": "Segoe UI Semibold", "color": "#4A4A4A" },
+    "label": { "fontSize": 10, "fontFace": "Segoe UI", "color": "#5F6B72" }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "show": true, "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }],
+        "border": [{ "show": true, "color": { "solid": { "color": "#E4E0D7" } }, "radius": 8 }],
+        "dropShadow": [{ "show": false }],
+        "visualHeader": [{ "show": true, "foreground": { "solid": { "color": "#5F6B72" } } }],
+        "title": [{ "show": true, "fontColor": { "solid": { "color": "#4A4A4A" } }, "fontSize": 12, "fontFamily": "Segoe UI Semibold" }],
+        "categoryAxis": [{ "gridlineColor": { "solid": { "color": "#ECE9E2" } }, "labelColor": { "solid": { "color": "#5F6B72" } } }],
+        "valueAxis": [{ "gridlineColor": { "solid": { "color": "#ECE9E2" } }, "labelColor": { "solid": { "color": "#5F6B72" } } }],
+        "legend": [{ "labelColor": { "solid": { "color": "#4A4A4A" } }, "position": "Top" }]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#F7F5F0" } }, "transparency": 0 }],
+        "outspace": [{ "color": { "solid": { "color": "#F7F5F0" } } }]
+      }
+    },
+    "card": {
+      "*": {
+        "labels": [{ "color": { "solid": { "color": "#4A4A4A" } }, "fontSize": 26 }],
+        "categoryLabels": [{ "color": { "solid": { "color": "#5F6B72" } }, "fontSize": 10 }]
+      }
+    },
+    "slicer": {
+      "*": {
+        "items": [{ "fontColor": { "solid": { "color": "#4A4A4A" } }, "background": { "solid": { "color": "#FFFFFF" } } }],
+        "header": [{ "fontColor": { "solid": { "color": "#5F6B72" } } }]
+      }
+    },
+    "tableEx": {
+      "*": {
+        "columnHeaders": [{ "fontColor": { "solid": { "color": "#4A4A4A" } }, "backColor": { "solid": { "color": "#EAF2F7" } } }],
+        "values": [{ "fontColorPrimary": { "solid": { "color": "#4A4A4A" } }, "backColorPrimary": { "solid": { "color": "#FFFFFF" } },
+                     "fontColorSecondary": { "solid": { "color": "#4A4A4A" } }, "backColorSecondary": { "solid": { "color": "#FAF9F6" } } }]
+      }
+    },
+    "pivotTable": {
+      "*": {
+        "columnHeaders": [{ "fontColor": { "solid": { "color": "#4A4A4A" } }, "backColor": { "solid": { "color": "#EAF2F7" } } }],
+        "rowHeaders": [{ "fontColor": { "solid": { "color": "#4A4A4A" } } }]
+      }
+    }
+  }
+}

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wealdmere People Analytics · Project framework</title>
+<style>
+  :root{--blue:#2B78A8;--terra:#D2742F;--plum:#9C5FA6;--green:#4E9A6E;--bg:#F7F5F0;--card:#fff;--text:#4A4A4A;--text2:#5F6B72;--line:#E4E0D7;--mist:#9AA5AB}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  .wrap{max-width:1280px;margin:0 auto;padding:28px 24px 20px}
+  h1{margin:0;font-size:22px;font-weight:600}
+  .lede{margin:4px 0 18px;color:var(--text2);font-size:13.5px;max-width:80ch;line-height:1.45}
+  .stages{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin-bottom:6px}
+  .stage{font-size:11.5px;color:var(--text2);text-align:center;padding:6px 4px;border-top:3px solid var(--line)}
+  .stage b{display:block;color:var(--text);font-size:13px}
+  .stage.s1{border-color:#B9D3E5}.stage.s2{border-color:#9FC3DC}.stage.s3{border-color:#7FA9C6}.stage.s4{border-color:#5A90B8}.stage.s5{border-color:#3D80AE}.stage.s6{border-color:var(--blue)}
+  svg{width:100%;height:auto;display:block}
+  .box{fill:#fff;stroke:var(--line);stroke-width:1.2}
+  .bt{font-size:13px;font-weight:600;fill:var(--text)}
+  .bs{font-size:11px;fill:var(--text2)}
+  .bf{font-size:10.5px;fill:var(--blue);font-family:Consolas,"Cascadia Mono",monospace}
+  .arrow{stroke:var(--mist);stroke-width:1.6;fill:none}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin-top:10px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+  .qs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:18px}
+  .q{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.4}
+  .q b{display:block;font-size:12.5px;margin-bottom:2px}
+  .q span{color:var(--text2)}
+  footer{margin-top:16px;font-size:11px;color:var(--text2)}
+  @media (max-width:820px){.stages{display:none}.qs{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Project framework: from raw HR extracts to a 2027 people plan</h1>
+  <p class="lede">Data Analyst process (Ask → Act) with the matching CRISP-DM phase. Each box names the file it produces. Colour = tool: Python, Power Query, SQL, Power BI, documentation.</p>
+
+  <div class="stages">
+    <div class="stage s1"><b>Ask</b>Business Understanding</div>
+    <div class="stage s2"><b>Prepare</b>Data Understanding</div>
+    <div class="stage s3"><b>Process</b>Data Preparation</div>
+    <div class="stage s4"><b>Analyze</b>Modeling</div>
+    <div class="stage s5"><b>Share</b>Evaluation</div>
+    <div class="stage s6"><b>Act</b>Deployment</div>
+  </div>
+
+  <svg viewBox="0 0 1232 480" role="img" aria-labelledby="dt dd">
+    <title id="dt">Framework flow diagram</title>
+    <desc id="dd">Data sources flow into a Python audit and cleaning step, then a star schema that feeds both a MySQL layer and Power Query in Power BI. Analysis and modeling notebooks produce findings, which feed the Power BI dashboard and the 2027 priorities.</desc>
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9AA5AB"/></marker></defs>
+
+    <!-- column 1: Ask -->
+    <rect class="box" x="4" y="20" width="190" height="128" rx="10" style="stroke:#9AA5AB"/>
+    <rect x="4" y="20" width="6" height="128" rx="3" fill="#9AA5AB"/>
+    <text class="bt" x="20" y="44">Brief → questions</text>
+    <text class="bs" x="20" y="62">5 business questions,</text>
+    <text class="bs" x="20" y="77">KPI definitions, stakeholders,</text>
+    <text class="bs" x="20" y="92">DiD design for the reset</text>
+    <text class="bf" x="20" y="116">docs/framework.md</text>
+    <text class="bf" x="20" y="132">docs/framework_diagram.html</text>
+
+    <rect class="box" x="4" y="190" width="190" height="248" rx="10"/>
+    <text class="bt" x="20" y="214">Raw sources (read-only)</text>
+    <text class="bs" x="20" y="234">4 facts · 94k monthly rows</text>
+    <text class="bf" x="20" y="256">fact_headcount_monthly</text>
+    <text class="bf" x="20" y="272">fact_recruitment</text>
+    <text class="bf" x="20" y="288">fact_absence</text>
+    <text class="bf" x="20" y="304">fact_engagement_survey</text>
+    <text class="bs" x="20" y="326">5 dimensions</text>
+    <text class="bf" x="20" y="346">dim_date · dim_location</text>
+    <text class="bf" x="20" y="362">dim_job · dim_grade</text>
+    <text class="bf" x="20" y="378">dim_employee</text>
+    <text class="bs" x="20" y="402">+ brief, README, dictionary</text>
+    <text class="bf" x="20" y="424">data/raw/README.md</text>
+
+    <!-- column 2: Prepare -->
+    <rect class="box" x="214" y="190" width="190" height="130" rx="10"/>
+    <rect x="214" y="190" width="6" height="130" rx="3" fill="#2B78A8"/>
+    <text class="bt" x="230" y="214">Data audit</text>
+    <text class="bs" x="230" y="234">types · nulls · PK/FK checks</text>
+    <text class="bs" x="230" y="249">business rules · edge cases</text>
+    <text class="bs" x="230" y="264">outliers (kept, use medians)</text>
+    <text class="bf" x="230" y="288">01_data_audit.ipynb</text>
+    <text class="bs" x="230" y="306">Python</text>
+
+    <!-- column 3: Process -->
+    <rect class="box" x="424" y="20" width="190" height="150" rx="10"/>
+    <rect x="424" y="20" width="6" height="150" rx="3" fill="#2B78A8"/>
+    <text class="bt" x="440" y="44">Cleaning (Python)</text>
+    <text class="bs" x="440" y="64">BOM · types · assertions</text>
+    <text class="bs" x="440" y="79">leaver flag from termination</text>
+    <text class="bs" x="440" y="94">cohort · comparator · flags</text>
+    <text class="bf" x="440" y="118">02_cleaning.ipynb</text>
+    <text class="bf" x="440" y="134">docs/cleaning_log.md</text>
+    <text class="bf" x="440" y="150">data/clean/cleaned/*.csv</text>
+
+    <rect class="box" x="424" y="190" width="190" height="130" rx="10"/>
+    <rect x="424" y="190" width="6" height="130" rx="3" fill="#2B78A8"/>
+    <text class="bt" x="440" y="214">Star schema export</text>
+    <text class="bs" x="440" y="234">10 tables · booleans 1/0</text>
+    <text class="bs" x="440" y="249">dim_grade_band (unpivot)</text>
+    <text class="bf" x="440" y="272">05_powerbi_prep.ipynb</text>
+    <text class="bf" x="440" y="288">data/clean/dim_*.csv</text>
+    <text class="bf" x="440" y="304">data/clean/fact_*.csv</text>
+
+    <rect class="box" x="424" y="340" width="190" height="98" rx="10"/>
+    <rect x="424" y="340" width="6" height="98" rx="3" fill="#4E9A6E"/>
+    <text class="bt" x="440" y="364">Power Query</text>
+    <text class="bs" x="440" y="383">text labels · 1/0 → True/False</text>
+    <text class="bs" x="440" y="398">sort-by columns · unpivot</text>
+    <text class="bf" x="440" y="422">power_query_steps.md</text>
+
+    <!-- column 4: Analyze -->
+    <rect class="box" x="634" y="20" width="190" height="150" rx="10"/>
+    <rect x="634" y="20" width="6" height="150" rx="3" fill="#D2742F"/>
+    <text class="bt" x="650" y="44">SQL layer (MySQL)</text>
+    <text class="bs" x="650" y="64">DDL · LOAD DATA · 13 queries</text>
+    <text class="bs" x="650" y="79">CTEs · window functions · joins</text>
+    <text class="bs" x="650" y="94">smoke-tested on SQLite</text>
+    <text class="bf" x="650" y="118">sql/01_create_schema.sql</text>
+    <text class="bf" x="650" y="134">sql/02_load_data.sql</text>
+    <text class="bf" x="650" y="150">sql/03_analysis_queries.sql</text>
+
+    <rect class="box" x="634" y="190" width="190" height="130" rx="10"/>
+    <rect x="634" y="190" width="6" height="130" rx="3" fill="#2B78A8"/>
+    <text class="bt" x="650" y="214">EDA + statistics</text>
+    <text class="bs" x="650" y="234">Poisson DiD · Wilcoxon · χ²</text>
+    <text class="bs" x="650" y="249">Kruskal–Wallis · bootstrap · OLS</text>
+    <text class="bf" x="650" y="272">03_eda_analysis.ipynb</text>
+    <text class="bf" x="650" y="288">docs/metrics.json</text>
+    <text class="bf" x="650" y="304">docs/figures/*.png</text>
+
+    <rect class="box" x="634" y="340" width="190" height="98" rx="10"/>
+    <rect x="634" y="340" width="6" height="98" rx="3" fill="#2B78A8"/>
+    <text class="bt" x="650" y="364">First-year risk model</text>
+    <text class="bs" x="650" y="383">logit vs boosting vs baselines</text>
+    <text class="bs" x="650" y="398">ROC-AUC · odds ratios · tiers</text>
+    <text class="bf" x="650" y="422">04_modeling.ipynb</text>
+
+    <!-- column 5: Share -->
+    <rect class="box" x="844" y="20" width="190" height="200" rx="10"/>
+    <rect x="844" y="20" width="6" height="200" rx="3" fill="#9C5FA6"/>
+    <text class="bt" x="860" y="44">Power BI dashboard</text>
+    <text class="bs" x="860" y="64">3 pages: Reset · People &amp;</text>
+    <text class="bs" x="860" y="79">hiring · Absence, pay &amp; risk</text>
+    <text class="bs" x="860" y="94">"Weald &amp; Mere" theme</text>
+    <text class="bf" x="860" y="118">dashboard_mock.html</text>
+    <text class="bf" x="860" y="134">dax_measures.md</text>
+    <text class="bf" x="860" y="150">build_guide.md</text>
+    <text class="bf" x="860" y="166">theme/powerbi_theme.json</text>
+    <text class="bf" x="860" y="182">theme/palette.md</text>
+    <text class="bs" x="860" y="204">Python = SQL = DAX numbers</text>
+
+    <rect class="box" x="844" y="240" width="190" height="198" rx="10"/>
+    <rect x="844" y="240" width="6" height="198" rx="3" fill="#9AA5AB"/>
+    <text class="bt" x="860" y="264">Findings</text>
+    <text class="bs" x="860" y="284">answer + evidence + action</text>
+    <text class="bs" x="860" y="299">per question; tests;</text>
+    <text class="bs" x="860" y="314">limitations; next steps</text>
+    <text class="bf" x="860" y="338">analysis_findings.md</text>
+    <text class="bf" x="860" y="354">data_dictionary.md</text>
+
+    <!-- column 6: Act -->
+    <rect class="box" x="1054" y="20" width="174" height="418" rx="10" style="stroke:#2B78A8"/>
+    <rect x="1054" y="20" width="6" height="418" rx="3" fill="#2B78A8"/>
+    <text class="bt" x="1070" y="44">2027 people plan</text>
+    <text class="bs" x="1070" y="70">1 Keep the reset;</text>
+    <text class="bs" x="1070" y="85">   pilot it at the CC</text>
+    <text class="bs" x="1070" y="108">2 Fix the first year:</text>
+    <text class="bs" x="1070" y="123">   referrals + onboarding</text>
+    <text class="bs" x="1070" y="146">3 Store career paths</text>
+    <text class="bs" x="1070" y="169">4 DC night shift &amp; Q1</text>
+    <text class="bs" x="1070" y="184">   absence</text>
+    <text class="bs" x="1070" y="207">5 Pay gap = structure:</text>
+    <text class="bs" x="1070" y="222">   progression, DC mix</text>
+    <text class="bs" x="1070" y="256">Monitoring:</text>
+    <text class="bs" x="1070" y="271">rolling turnover (SQL Q6),</text>
+    <text class="bs" x="1070" y="286">store eNPS early warning,</text>
+    <text class="bs" x="1070" y="301">risk tiers for new hires</text>
+    <text class="bf" x="1070" y="330">README.md</text>
+    <text class="bf" x="1070" y="346">interview_prep.md</text>
+
+    <!-- arrows -->
+    <path class="arrow" d="M99,148 V186" marker-end="url(#ah)"/>
+    <path class="arrow" d="M194,255 H210" marker-end="url(#ah)"/>
+    <path class="arrow" d="M404,230 C414,230 412,95 420,95" marker-end="url(#ah)"/>
+    <path class="arrow" d="M519,170 V186" marker-end="url(#ah)"/>
+    <path class="arrow" d="M519,320 V336" marker-end="url(#ah)"/>
+    <path class="arrow" d="M614,225 C624,225 622,95 630,95" marker-end="url(#ah)"/>
+    <path class="arrow" d="M614,262 H630" marker-end="url(#ah)"/>
+    <path class="arrow" d="M729,320 V336" marker-end="url(#ah)"/>
+    <path class="arrow" d="M824,95 H840" marker-end="url(#ah)"/>
+    <path class="arrow" d="M824,205 H840" marker-end="url(#ah)"/>
+    <path class="arrow" d="M824,290 H840" marker-end="url(#ah)"/>
+    <path class="arrow" d="M824,390 H840" marker-end="url(#ah)"/>
+    <path class="arrow" d="M519,438 V456 H834 V232 H939 V224" style="stroke-dasharray:4 3" marker-end="url(#ah)"/>
+    <text class="bs" x="560" y="472">Power Query feeds the Power BI model on refresh</text>
+    <path class="arrow" d="M1034,120 H1050" marker-end="url(#ah)"/>
+    <path class="arrow" d="M1034,340 H1050" marker-end="url(#ah)"/>
+  </svg>
+
+  <div class="legend">
+    <span><i style="background:#2B78A8"></i>Python (pandas, scipy, statsmodels, scikit-learn)</span>
+    <span><i style="background:#4E9A6E"></i>Power Query</span>
+    <span><i style="background:#D2742F"></i>SQL (MySQL; tested on SQLite)</span>
+    <span><i style="background:#9C5FA6"></i>Power BI</span>
+    <span><i style="background:#9AA5AB"></i>Documentation</span>
+  </div>
+
+  <div class="qs">
+    <div class="q"><b>Q1 · Did the reset work?</b><span>Annualised voluntary turnover, DiD vs DC + CC, leaving reasons, eNPS</span></div>
+    <div class="q"><b>Q2 · Where are we losing people?</b><span>Year-1 share of leavers, first-year resignation by source, age band</span></div>
+    <div class="q"><b>Q3 · Which channels?</b><span>Median days to fill, offer acceptance, channel scorecard</span></div>
+    <div class="q"><b>Q4 · Sickness absence</b><span>Days lost ÷ days available by site type, shift, quarter</span></div>
+    <div class="q"><b>Q5 · Pay gap: fairness or structure?</b><span>Median gap, within-grade gap, adjusted gap, gender mix</span></div>
+  </div>
+  <footer>Synthetic data, DataDNA December 2026 challenge.</footer>
+</div>
+</body>
+</html>

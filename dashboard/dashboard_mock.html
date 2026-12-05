@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wealdmere People Analytics · Year-End Review (Power BI mock)</title>
+<style>
+  :root{
+    --blue:#2B78A8; --terra:#D2742F; --plum:#9C5FA6; --green:#4E9A6E;
+    --bg:#F7F5F0; --card:#FFFFFF; --text:#4A4A4A; --text2:#5F6B72; --mist:#9AA5AB;
+    --line:#E4E0D7; --grid:#ECE9E2; --good:#1F7A8C; --warn:#8C6510; --bad:#B8452F;
+    --blueTint:#EAF2F7;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#EDEAE3;color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  .shell{max-width:1320px;margin:0 auto;padding:16px}
+  .appbar{display:flex;align-items:center;gap:12px;margin-bottom:10px;color:var(--text2);font-size:12px}
+  .appbar b{color:var(--text);font-size:13px}
+  .tabs{display:flex;gap:2px;margin-left:auto}
+  .tab{border:1px solid var(--line);background:#F2EFE8;color:var(--text2);padding:6px 14px;font:inherit;font-size:12.5px;cursor:pointer;border-radius:6px 6px 0 0}
+  .tab[aria-selected=true]{background:var(--card);color:var(--text);font-weight:600;border-bottom-color:var(--card)}
+  .tab:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+  /* 16:9 canvas */
+  .canvas{position:relative;width:100%;aspect-ratio:16/9;background:var(--bg);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  .page{position:absolute;inset:0;padding:14px 16px 26px;display:none;grid-gap:10px}
+  .page.active{display:grid}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative}
+  .card h3{margin:0 0 2px;font-size:12.5px;font-weight:600;color:var(--text)}
+  .card .sub{font-size:10.5px;color:var(--text2);margin-bottom:4px}
+  .card .plot{flex:1;min-height:0;position:relative}
+  .card svg{width:100%;height:100%;display:block;overflow:visible}
+  .header{display:flex;align-items:flex-end;gap:16px;grid-column:1/-1}
+  .header h1{margin:0;font-size:19px;font-weight:600;letter-spacing:.1px}
+  .header p{margin:2px 0 0;font-size:11.5px;color:var(--text2)}
+  .slicers{margin-left:auto;display:flex;gap:10px;align-items:flex-end}
+  .slicer{font-size:10.5px;color:var(--text2)}
+  .slicer .opts{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:3px;background:#fff}
+  .slicer button{border:0;background:#fff;color:var(--text);font:inherit;font-size:11px;padding:5px 10px;cursor:pointer;border-right:1px solid var(--line)}
+  .slicer button:last-child{border-right:0}
+  .slicer button[aria-pressed=true]{background:var(--blueTint);color:#1E5F86;font-weight:600}
+  .slicer button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+  .kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+  .kpi .lbl{font-size:10.5px;color:var(--text2);line-height:1.25}
+  .kpi .val{font-size:25px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+  .kpi .delta{font-size:10.5px;margin-top:1px;color:var(--text2)}
+  .kpi .delta .good{color:var(--good);font-weight:600}
+  .kpi .delta .bad{color:var(--bad);font-weight:600}
+  .kpi .delta .warn{color:var(--warn);font-weight:600}
+  .footer{position:absolute;left:16px;right:16px;bottom:6px;display:flex;justify-content:space-between;font-size:10px;color:var(--text2)}
+  .legend{display:flex;gap:12px;font-size:10.5px;color:var(--text);flex-wrap:wrap;margin-bottom:2px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  .legend i.ln{height:3px;border-radius:2px;vertical-align:2px;width:14px}
+  table.grid{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+  table.grid th{background:var(--blueTint);text-align:right;font-weight:600;padding:5px 6px;color:var(--text)}
+  table.grid th:first-child,table.grid td:first-child{text-align:left}
+  table.grid td{padding:5px 6px;border-bottom:1px solid var(--grid);text-align:right}
+  table.grid tr:hover td{background:#FAF9F6}
+  .pill{display:inline-block;padding:1px 6px;border-radius:9px;font-size:10px;font-weight:600}
+  .pill.good{background:#E3F1F3;color:var(--good)} .pill.bad{background:#F7E6E2;color:var(--bad)} .pill.warn{background:#F5EEDD;color:var(--warn)}
+  .tt{position:fixed;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(74,74,74,.14);border-radius:6px;padding:6px 9px;font-size:11.5px;color:var(--text);opacity:0;transition:opacity .08s;z-index:10;max-width:260px}
+  .tt b{display:block;font-weight:600;margin-bottom:1px}
+  .note{font-size:10.5px;color:var(--text2);line-height:1.35}
+  .callout{font-size:11px;line-height:1.4;color:var(--text)}
+  .callout b{color:var(--text)}
+  .callout li{margin-bottom:4px}
+  svg text{font-family:inherit}
+  .hit{cursor:default}
+  .hit:hover{opacity:.82}
+  .below{max-width:1320px;margin:12px auto 0;font-size:12px;color:var(--text2)}
+  @media (max-width:900px){.canvas{aspect-ratio:auto;height:auto}.page{position:relative;grid-template-columns:1fr!important;grid-template-rows:auto!important}.page>*{grid-column:auto!important;grid-row:auto!important;min-height:260px}.kpis{grid-template-columns:repeat(2,1fr)}.kpis{min-height:0!important}.header{flex-wrap:wrap;min-height:0!important}.footer{position:static;margin-top:8px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="appbar">
+    <b>Wealdmere Group · People Analytics</b><span>Year-End Review, Jan 2024 – Sep 2026 · Power BI report mock</span>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-page="p1">1 · The Reset</button>
+      <button class="tab" role="tab" aria-selected="false" data-page="p2">2 · Losing people &amp; hiring</button>
+      <button class="tab" role="tab" aria-selected="false" data-page="p3">3 · Absence, pay &amp; risk</button>
+    </div>
+  </div>
+
+  <div class="canvas">
+    <!-- ============================== PAGE 1 ============================== -->
+    <section class="page active" id="p1" style="grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:auto auto 1fr 1fr">
+      <div class="header">
+        <div><h1>Did the Store Rota and Pay Reset work?</h1>
+          <p>Annualised voluntary turnover = voluntary leaving rows ÷ month-end headcount rows × 12. Pre-Reset Jan 2024–Mar 2025 vs Post-Reset Jul 2025–Sep 2026 (Transition excluded).</p></div>
+        <div class="slicers">
+          <div class="slicer">Trend series
+            <div class="opts" data-slicer="trend">
+              <button aria-pressed="true" data-v="both">Both</button><button aria-pressed="false" data-v="stores">Stores</button><button aria-pressed="false" data-v="comp">DC + CC</button>
+            </div></div>
+        </div>
+      </div>
+      <div class="kpis" id="kpis1"></div>
+      <div class="card" style="grid-row:3/5">
+        <h3>Store voluntary turnover fell after the reset; the comparator stayed flat</h3>
+        <div class="sub">3-month rolling, annualised %, by month end · shaded = Transition (Apr–Jun 2025)</div>
+        <div class="legend" id="lg-trend"></div>
+        <div class="plot" id="c-trend"></div>
+      </div>
+      <div class="card">
+        <h3>Pre vs Post by site type</h3>
+        <div class="sub">Annualised voluntary turnover %</div>
+        <div class="legend"><span><i style="background:var(--mist)"></i>Pre-Reset</span><span><i style="background:var(--blue)"></i>Post-Reset</span></div>
+        <div class="plot" id="c-site"></div>
+      </div>
+      <div class="card">
+        <h3>Why store colleagues resigned</h3>
+        <div class="sub">Reason-specific turnover, % a year (stores)</div>
+        <div class="legend"><span><i style="background:var(--mist)"></i>Pre-Reset</span><span><i style="background:var(--blue)"></i>Post-Reset</span></div>
+        <div class="plot" id="c-reasons"></div>
+      </div>
+      <div class="card">
+        <h3>eNPS by survey wave</h3>
+        <div class="sub">% promoters (9–10) − % detractors (0–6)</div>
+        <div class="legend" id="lg-enps"></div>
+        <div class="plot" id="c-enps"></div>
+      </div>
+      <div class="card">
+        <h3>Store-by-store change (59 stores)</h3>
+        <div class="sub">Change in turnover, pp · each bar is one store, sorted</div>
+        <div class="plot" id="c-stores"></div>
+      </div>
+      <div class="footer"><span>Synthetic data, DataDNA December 2026 challenge.</span><span>Source: fact_headcount_monthly, dim_date[reset_period], fact_engagement_survey</span></div>
+    </section>
+
+    <!-- ============================== PAGE 2 ============================== -->
+    <section class="page" id="p2" style="grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto 1fr 1fr">
+      <div class="header">
+        <div><h1>Where are we losing people, and which channels bring people who stay?</h1>
+          <p>First-year cohort = hired 1 Jan 2024 – 30 Sep 2025 (full 12 months observed). Time to fill = median days, Filled + Offer Accepted requisitions.</p></div>
+        <div class="slicers">
+          <div class="slicer">Channel measure
+            <div class="opts" data-slicer="chan">
+              <button aria-pressed="true" data-v="fy">First-year resignation</button><button aria-pressed="false" data-v="acc">Offer acceptance</button><button aria-pressed="false" data-v="ttf">Median days to fill</button>
+            </div></div>
+        </div>
+      </div>
+      <div class="kpis" id="kpis2"></div>
+      <div class="card">
+        <h3>How long voluntary leavers had stayed</h3>
+        <div class="sub">% of voluntary leavers by length of service at exit</div>
+        <div class="plot" id="c-tenure"></div>
+      </div>
+      <div class="card">
+        <h3 id="chan-title">First-year resignation by recruitment source</h3>
+        <div class="sub" id="chan-sub">% of cohort hires who resigned within 12 months</div>
+        <div class="plot" id="c-chan"></div>
+      </div>
+      <div class="card">
+        <h3>Voluntary turnover by age band</h3>
+        <div class="sub">Annualised %, age on the monthly row · dashed = company</div>
+        <div class="plot" id="c-age"></div>
+      </div>
+      <div class="card">
+        <h3>Median days to fill by job family</h3>
+        <div class="sub">Filled + Offer Accepted requisitions · hover for counts</div>
+        <div class="plot" id="c-ttf"></div>
+      </div>
+      <div class="card" style="grid-column:2/4">
+        <h3>External channel scorecard</h3>
+        <div class="sub">Equal-weight rank across acceptance, speed and first-year retention (1 = best)</div>
+        <div class="plot" id="t-chan" style="overflow:auto"></div>
+      </div>
+      <div class="footer"><span>Synthetic data, DataDNA December 2026 challenge.</span><span>Source: dim_employee, fact_recruitment, fact_headcount_monthly</span></div>
+    </section>
+
+    <!-- ============================== PAGE 3 ============================== -->
+    <section class="page" id="p3" style="grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto 1fr 1fr">
+      <div class="header">
+        <div><h1>Sickness absence, the gender pay gap and early-leaver risk</h1>
+          <p>Absence rate = working days lost ÷ available working days (FTE). Pay gap snapshot 30 Apr 2026, base hourly pay (not the statutory calculation).</p></div>
+        <div class="slicers">
+          <div class="slicer">Absence view
+            <div class="opts" data-slicer="abs">
+              <button aria-pressed="true" data-v="ts">Site × shift</button><button aria-pressed="false" data-v="q">Quarter of year</button><button aria-pressed="false" data-v="r">Reason</button>
+            </div></div>
+        </div>
+      </div>
+      <div class="kpis" id="kpis3"></div>
+      <div class="card">
+        <h3 id="abs-title">Absence rate by site type × shift</h3>
+        <div class="sub" id="abs-sub">% of available days lost · dashed = company rate</div>
+        <div class="plot" id="c-abs"></div>
+      </div>
+      <div class="card">
+        <h3>Median pay gap within grade</h3>
+        <div class="sub">(male − female) ÷ male median hourly, % · G8 has one colleague</div>
+        <div class="plot" id="c-gapgrade"></div>
+      </div>
+      <div class="card">
+        <h3>Who works in each grade</h3>
+        <div class="sub">% women by grade, 30 Apr 2026 · dashed = all colleagues · G8 = 1 person</div>
+        <div class="plot" id="c-mix"></div>
+      </div>
+      <div class="card">
+        <h3>First-year resignation risk model</h3>
+        <div class="sub">Test set, by predicted-risk fifth: predicted vs actual resignation %</div>
+        <div class="legend"><span><i style="background:var(--mist)"></i>Predicted</span><span><i style="background:var(--plum)"></i>Actual</span></div>
+        <div class="plot" id="c-model"></div>
+      </div>
+      <div class="card" style="grid-column:2/4">
+        <h3>What the 2027 people plan should prioritise</h3>
+        <div class="callout" id="priorities"></div>
+      </div>
+      <div class="footer"><span>Synthetic data, DataDNA December 2026 challenge.</span><span>Source: fact_absence, fact_headcount_monthly, dim_grade, notebooks/04_modeling</span></div>
+    </section>
+  </div>
+  <p class="below">Static mock of the Power BI report built from the cleaned data (all numbers from <code>docs/metrics.json</code>). Hover any mark for values; slicers and page tabs are interactive. Rebuild steps: <code>dashboard/build_guide.md</code>.</p>
+</div>
+<div class="tt" id="tt" role="tooltip"></div>
+
+<script>
+const D = {"q1_reset":{"company_vol_turnover_pct":29.1,"company_vol_leavers":2224,"company_avg_headcount":2776,"by_group":[{"comparison_group":"Comparator (DC + CC)","Pre-Reset":27.31,"Post-Reset":25.85,"change_pp":-1.45,"change_pct":-5.33},{"comparison_group":"Head Office","Pre-Reset":13.25,"Post-Reset":10.2,"change_pp":-3.05,"change_pct":-23.01},{"comparison_group":"Reset (Stores)","Pre-Reset":41.81,"Post-Reset":24.43,"change_pp":-17.38,"change_pct":-41.57}],"by_site_type":[{"site_type":"Contact Centre","Pre-Reset":37.81,"Post-Reset":33.6,"change_pp":-4.22},{"site_type":"Distribution Centre","Pre-Reset":23.32,"Post-Reset":22.88,"change_pp":-0.44},{"site_type":"Head Office","Pre-Reset":13.25,"Post-Reset":10.2,"change_pp":-3.05},{"site_type":"Store","Pre-Reset":41.81,"Post-Reset":24.43,"change_pp":-17.38}],"did_pp":-15.9,"did_rate_ratio":0.62,"did_ci":[0.52,0.73],"did_p":1.61e-08,"stores_evaluated":59,"stores_down":49,"store_change_median_pp":-14.2,"store_change_min_pp":-71.9,"store_change_max_pp":18.9,"wilcoxon_p":6.46e-09,"store_change":[{"site_name":"Preston","Pre-Reset":116.2,"Post-Reset":44.3,"pre_avg_hc":27.5,"change_pp":-71.9},{"site_name":"Inverness","Pre-Reset":100.8,"Post-Reset":34.7,"pre_avg_hc":17.5,"change_pp":-66.1},{"site_name":"Hammersmith","Pre-Reset":89.9,"Post-Reset":25.8,"pre_avg_hc":17.8,"change_pp":-64.1},{"site_name":"Newport","Pre-Reset":85.4,"Post-Reset":30.7,"pre_avg_hc":17.8,"change_pp":-54.7},{"site_name":"Leeds","Pre-Reset":78.8,"Post-Reset":27.6,"pre_avg_hc":39.6,"change_pp":-51.2},{"site_name":"Chelmsford","Pre-Reset":89.9,"Post-Reset":43.0,"pre_avg_hc":17.8,"change_pp":-46.9},{"site_name":"Croydon","Pre-Reset":81.7,"Post-Reset":35.7,"pre_avg_hc":28.4,"change_pp":-46.0},{"site_name":"Oxford","Pre-Reset":105.3,"Post-Reset":66.7,"pre_avg_hc":17.5,"change_pp":-38.7},{"site_name":"Middlesbrough","Pre-Reset":47.2,"Post-Reset":10.8,"pre_avg_hc":28.8,"change_pp":-36.4},{"site_name":"Wolverhampton","Pre-Reset":92.5,"Post-Reset":59.4,"pre_avg_hc":27.7,"change_pp":-33.1},{"site_name":"Carlisle","Pre-Reset":53.3,"Post-Reset":21.4,"pre_avg_hc":18.0,"change_pp":-32.0},{"site_name":"Cardiff","Pre-Reset":49.8,"Post-Reset":19.4,"pre_avg_hc":40.2,"change_pp":-30.4},{"site_name":"Exeter","Pre-Reset":33.0,"Post-Reset":2.7,"pre_avg_hc":29.1,"change_pp":-30.3},{"site_name":"Swindon","Pre-Reset":31.3,"Post-Reset":5.8,"pre_avg_hc":40.9,"change_pp":-25.5},{"site_name":"Leicester","Pre-Reset":73.0,"Post-Reset":47.9,"pre_avg_hc":39.5,"change_pp":-25.1},{"site_name":"Maidstone","Pre-Reset":42.0,"Post-Reset":19.0,"pre_avg_hc":28.6,"change_pp":-22.9},{"site_name":"Plymouth","Pre-Reset":55.7,"Post-Reset":33.2,"pre_avg_hc":28.7,"change_pp":-22.5},{"site_name":"Belfast","Pre-Reset":41.8,"Post-Reset":19.5,"pre_avg_hc":40.2,"change_pp":-22.3},{"site_name":"Romford","Pre-Reset":35.8,"Post-Reset":13.5,"pre_avg_hc":29.1,"change_pp":-22.2},{"site_name":"Glasgow","Pre-Reset":41.7,"Post-Reset":19.4,"pre_avg_hc":40.3,"change_pp":-22.2},{"site_name":"Southampton","Pre-Reset":35.2,"Post-Reset":13.5,"pre_avg_hc":40.9,"change_pp":-21.8},{"site_name":"Telford","Pre-Reset":27.1,"Post-Reset":5.4,"pre_avg_hc":29.5,"change_pp":-21.7},{"site_name":"Enfield","Pre-Reset":25.9,"Post-Reset":4.3,"pre_avg_hc":18.5,"change_pp":-21.6},{"site_name":"Sheffield","Pre-Reset":37.3,"Post-Reset":19.5,"pre_avg_hc":40.7,"change_pp":-17.8},{"site_name":"Aberdeen","Pre-Reset":35.6,"Post-Reset":18.8,"pre_avg_hc":29.2,"change_pp":-16.8},{"site_name":"Ipswich","Pre-Reset":50.1,"Post-Reset":33.3,"pre_avg_hc":28.7,"change_pp":-16.8},{"site_name":"Liverpool","Pre-Reset":37.6,"Post-Reset":21.8,"pre_avg_hc":40.4,"change_pp":-15.8},{"site_name":"Dundee","Pre-Reset":53.7,"Post-Reset":38.8,"pre_avg_hc":17.9,"change_pp":-14.9},{"site_name":"Warrington","Pre-Reset":41.7,"Post-Reset":27.4,"pre_avg_hc":40.3,"change_pp":-14.3},{"site_name":"Northampton","Pre-Reset":30.4,"Post-Reset":16.2,"pre_avg_hc":28.9,"change_pp":-14.2},{"site_name":"Bolton","Pre-Reset":24.5,"Post-Reset":10.8,"pre_avg_hc":29.3,"change_pp":-13.8},{"site_name":"Derby","Pre-Reset":27.3,"Post-Reset":13.6,"pre_avg_hc":29.3,"change_pp":-13.7},{"site_name":"Swansea","Pre-Reset":21.9,"Post-Reset":8.2,"pre_avg_hc":29.2,"change_pp":-13.7},{"site_name":"Sunderland","Pre-Reset":16.3,"Post-Reset":2.7,"pre_avg_hc":29.4,"change_pp":-13.7},{"site_name":"Hull","Pre-Reset":13.5,"Post-Reset":0.0,"pre_avg_hc":29.6,"change_pp":-13.5},{"site_name":"Gloucester","Pre-Reset":25.9,"Post-Reset":12.8,"pre_avg_hc":18.5,"change_pp":-13.1},{"site_name":"Colchester","Pre-Reset":17.0,"Post-Reset":4.3,"pre_avg_hc":18.8,"change_pp":-12.7},{"site_name":"Bristol","Pre-Reset":25.6,"Post-Reset":13.5,"pre_avg_hc":40.6,"change_pp":-12.1},{"site_name":"Cambridge","Pre-Reset":35.9,"Post-Reset":24.5,"pre_avg_hc":28.9,"change_pp":-11.4},{"site_name":"Stoke-on-Trent","Pre-Reset":61.4,"Post-Reset":50.2,"pre_avg_hc":28.7,"change_pp":-11.2},{"site_name":"Stockport","Pre-Reset":21.7,"Post-Reset":11.0,"pre_avg_hc":29.5,"change_pp":-10.8},{"site_name":"Peterborough","Pre-Reset":49.7,"Post-Reset":41.6,"pre_avg_hc":29.0,"change_pp":-8.1},{"site_name":"Manchester","Pre-Reset":27.5,"Post-Reset":19.5,"pre_avg_hc":40.7,"change_pp":-8.0},{"site_name":"Nottingham","Pre-Reset":47.4,"Post-Reset":41.5,"pre_avg_hc":40.5,"change_pp":-5.9},{"site_name":"Newcastle upon Tyne","Pre-Reset":17.5,"Post-Reset":11.6,"pre_avg_hc":41.2,"change_pp":-5.9},{"site_name":"Norwich","Pre-Reset":39.6,"Post-Reset":33.7,"pre_avg_hc":40.4,"change_pp":-5.9},{"site_name":"Brighton","Pre-Reset":43.8,"Post-Reset":39.0,"pre_avg_hc":18.3,"change_pp":-4.8},{"site_name":"Edinburgh","Pre-Reset":27.5,"Post-Reset":24.4,"pre_avg_hc":29.1,"change_pp":-3.0},{"site_name":"Coventry","Pre-Reset":29.2,"Post-Reset":27.2,"pre_avg_hc":41.1,"change_pp":-1.9},{"site_name":"York","Pre-Reset":21.8,"Post-Reset":21.9,"pre_avg_hc":29.3,"change_pp":0.0},{"site_name":"Reading","Pre-Reset":31.5,"Post-Reset":31.5,"pre_avg_hc":40.7,"change_pp":0.1},{"site_name":"Worcester","Pre-Reset":30.1,"Post-Reset":30.2,"pre_avg_hc":18.6,"change_pp":0.1},{"site_name":"Birmingham","Pre-Reset":29.4,"Post-Reset":29.6,"pre_avg_hc":40.9,"change_pp":0.2},{"site_name":"Guildford","Pre-Reset":34.4,"Post-Reset":34.8,"pre_avg_hc":18.6,"change_pp":0.4},{"site_name":"Lincoln","Pre-Reset":16.3,"Post-Reset":21.7,"pre_avg_hc":29.4,"change_pp":5.4},{"site_name":"Bradford","Pre-Reset":33.4,"Post-Reset":39.2,"pre_avg_hc":28.7,"change_pp":5.8},{"site_name":"Basingstoke","Pre-Reset":27.5,"Post-Reset":33.4,"pre_avg_hc":29.1,"change_pp":6.0},{"site_name":"Kingston upon Thames","Pre-Reset":35.0,"Post-Reset":51.8,"pre_avg_hc":18.3,"change_pp":16.8},{"site_name":"Doncaster","Pre-Reset":34.4,"Post-Reset":53.3,"pre_avg_hc":18.6,"change_pp":18.9}],"monthly_trend":[{"month":"2024-03-31","stores":39.33,"comparator":30.91},{"month":"2024-04-30","stores":37.22,"comparator":29.72},{"month":"2024-05-31","stores":41.49,"comparator":26.51},{"month":"2024-06-30","stores":41.76,"comparator":26.53},{"month":"2024-07-31","stores":45.21,"comparator":21.15},{"month":"2024-08-31","stores":41.39,"comparator":23.82},{"month":"2024-09-30","stores":40.98,"comparator":22.72},{"month":"2024-10-31","stores":42.89,"comparator":26.44},{"month":"2024-11-30","stores":44.54,"comparator":27.06},{"month":"2024-12-31","stores":46.79,"comparator":24.93},{"month":"2025-01-31","stores":44.25,"comparator":27.65},{"month":"2025-02-28","stores":42.73,"comparator":28.19},{"month":"2025-03-31","stores":40.15,"comparator":31.52},{"month":"2025-04-30","stores":38.02,"comparator":26.06},{"month":"2025-05-31","stores":34.05,"comparator":28.2},{"month":"2025-06-30","stores":28.82,"comparator":23.3},{"month":"2025-07-31","stores":26.57,"comparator":27.04},{"month":"2025-08-31","stores":27.03,"comparator":28.05},{"month":"2025-09-30","stores":27.08,"comparator":28.62},{"month":"2025-10-31","stores":25.93,"comparator":28.1},{"month":"2025-11-30","stores":24.61,"comparator":20.59},{"month":"2025-12-31","stores":24.36,"comparator":24.29},{"month":"2026-01-31","stores":26.42,"comparator":22.18},{"month":"2026-02-28","stores":26.66,"comparator":25.43},{"month":"2026-03-31","stores":26.89,"comparator":25.49},{"month":"2026-04-30","stores":23.51,"comparator":27.14},{"month":"2026-05-31","stores":23.93,"comparator":31.0},{"month":"2026-06-30","stores":22.79,"comparator":27.72},{"month":"2026-07-31","stores":22.82,"comparator":26.03},{"month":"2026-08-31","stores":20.81,"comparator":21.62},{"month":"2026-09-30","stores":21.04,"comparator":23.19}],"store_reasons":[{"reason":"Pay","Pre-Reset":27.84,"Post-Reset":13.43,"change_pp":-14.41,"Pre-Reset rate":11.64,"Post-Reset rate":3.28},{"reason":"Hours and Scheduling","Pre-Reset":25.35,"Post-Reset":13.61,"change_pp":-11.74,"Pre-Reset rate":10.6,"Post-Reset rate":3.32},{"reason":"Career Progression","Pre-Reset":13.98,"Post-Reset":30.31,"change_pp":16.33,"Pre-Reset rate":5.84,"Post-Reset rate":7.4},{"reason":"Personal Circumstances","Pre-Reset":10.73,"Post-Reset":12.7,"change_pp":1.98,"Pre-Reset rate":4.48,"Post-Reset rate":3.1},{"reason":"Relocation","Pre-Reset":7.04,"Post-Reset":7.99,"change_pp":0.94,"Pre-Reset rate":2.94,"Post-Reset rate":1.95},{"reason":"Work Environment","Pre-Reset":5.53,"Post-Reset":7.44,"change_pp":1.92,"Pre-Reset rate":2.31,"Post-Reset rate":1.82},{"reason":"Return to Education","Pre-Reset":4.23,"Post-Reset":4.9,"change_pp":0.67,"Pre-Reset rate":1.77,"Post-Reset rate":1.2},{"reason":"Manager Relationship","Pre-Reset":3.58,"Post-Reset":6.35,"change_pp":2.78,"Pre-Reset rate":1.49,"Post-Reset rate":1.55},{"reason":"Other","Pre-Reset":1.73,"Post-Reset":3.27,"change_pp":1.53,"Pre-Reset rate":0.72,"Post-Reset rate":0.8}],"reasons_chi2_p":6.62e-21,"enps_by_wave":[{"group":"DC + CC","October 2024":-4.1,"October 2025":-6.4,"June 2026":-8.6},{"group":"Head Office","October 2024":33.0,"October 2025":32.6,"June 2026":15.3},{"group":"Store","October 2024":-11.3,"October 2025":7.2,"June 2026":7.9},{"group":"Company","October 2024":-4.1,"October 2025":6.4,"June 2026":4.7}],"store_items":[{"item":"q_rota_hours","October 2024":2.91,"October 2025":3.84,"June 2026":3.89},{"item":"q_fair_pay","October 2024":2.89,"October 2025":3.74,"June 2026":3.68},{"item":"q_career","October 2024":3.11,"October 2025":3.44,"June 2026":3.47},{"item":"q_manager","October 2024":3.27,"October 2025":3.65,"June 2026":3.7},{"item":"q_wellbeing","October 2024":3.19,"October 2025":3.67,"June 2026":3.61}],"comp_items":[{"item":"q_rota_hours","October 2024":3.28,"October 2025":3.31,"June 2026":3.28},{"item":"q_fair_pay","October 2024":3.1,"October 2025":3.16,"June 2026":3.21},{"item":"q_career","October 2024":3.28,"October 2025":3.31,"June 2026":3.24},{"item":"q_manager","October 2024":3.41,"October 2025":3.48,"June 2026":3.25},{"item":"q_wellbeing","October 2024":3.23,"October 2025":3.29,"June 2026":3.22}],"store_enps_change_ci":[11.5,25.5],"enps_turnover_r":-0.44,"enps_turnover_p":1.67e-06,"enps_turnover_spearman":-0.5,"enps_turnover_n":107,"enps_slope_per10":-3.0,"enps_scatter":[{"location_id":5,"wave":"October 2024","enps":10.5,"vol_turnover_pct":45.2,"n":19},{"location_id":6,"wave":"October 2024","enps":-5.9,"vol_turnover_pct":64.7,"n":17},{"location_id":7,"wave":"October 2024","enps":0.0,"vol_turnover_pct":40.9,"n":19},{"location_id":10,"wave":"October 2024","enps":40.7,"vol_turnover_pct":34.4,"n":27},{"location_id":11,"wave":"October 2024","enps":45.0,"vol_turnover_pct":6.7,"n":20},{"location_id":12,"wave":"October 2024","enps":-33.3,"vol_turnover_pct":27.0,"n":18},{"location_id":13,"wave":"October 2024","enps":24.0,"vol_turnover_pct":19.8,"n":25},{"location_id":14,"wave":"October 2024","enps":15.0,"vol_turnover_pct":49.6,"n":20},{"location_id":15,"wave":"October 2024","enps":-23.1,"vol_turnover_pct":101.2,"n":13},{"location_id":16,"wave":"October 2024","enps":-19.0,"vol_turnover_pct":34.9,"n":21},{"location_id":17,"wave":"October 2024","enps":16.7,"vol_turnover_pct":20.5,"n":18},{"location_id":18,"wave":"October 2024","enps":6.2,"vol_turnover_pct":20.5,"n":16},{"location_id":19,"wave":"October 2024","enps":-25.0,"vol_turnover_pct":55.0,"n":12},{"location_id":20,"wave":"October 2024","enps":-30.0,"vol_turnover_pct":64.7,"n":20},{"location_id":21,"wave":"October 2024","enps":-20.8,"vol_turnover_pct":44.1,"n":24},{"location_id":22,"wave":"October 2024","enps":6.7,"vol_turnover_pct":27.4,"n":15},{"location_id":23,"wave":"October 2024","enps":42.9,"vol_turnover_pct":0.0,"n":14},{"location_id":24,"wave":"October 2024","enps":-45.5,"vol_turnover_pct":28.2,"n":11},{"location_id":25,"wave":"October 2024","enps":-54.5,"vol_turnover_pct":32.1,"n":11},{"location_id":26,"wave":"October 2024","enps":-33.3,"vol_turnover_pct":34.0,"n":27},{"location_id":27,"wave":"October 2024","enps":0.0,"vol_turnover_pct":80.3,"n":25},{"location_id":28,"wave":"October 2024","enps":-25.0,"vol_turnover_pct":34.1,"n":12},{"location_id":29,"wave":"October 2024","enps":33.3,"vol_turnover_pct":34.9,"n":21},{"location_id":30,"wave":"October 2024","enps":-27.8,"vol_turnover_pct":20.3,"n":18},{"location_id":31,"wave":"October 2024","enps":0.0,"vol_turnover_pct":19.4,"n":24},{"location_id":32,"wave":"October 2024","enps":-4.2,"vol_turnover_pct":29.0,"n":24},{"location_id":33,"wave":"October 2024","enps":6.7,"vol_turnover_pct":78.6,"n":15},{"location_id":34,"wave":"October 2024","enps":0.0,"vol_turnover_pct":93.4,"n":13},{"location_id":35,"wave":"October 2024","enps":-45.5,"vol_turnover_pct":42.9,"n":11},{"location_id":36,"wave":"October 2024","enps":7.1,"vol_turnover_pct":20.1,"n":14},{"location_id":37,"wave":"October 2024","enps":-34.8,"vol_turnover_pct":65.5,"n":23},{"location_id":38,"wave":"October 2024","enps":-29.4,"vol_turnover_pct":20.7,"n":17},{"location_id":40,"wave":"October 2024","enps":20.8,"vol_turnover_pct":50.0,"n":24},{"location_id":41,"wave":"October 2024","enps":-44.4,"vol_turnover_pct":63.9,"n":18},{"location_id":42,"wave":"October 2024","enps":-66.7,"vol_turnover_pct":27.1,"n":18},{"location_id":43,"wave":"October 2024","enps":-14.3,"vol_turnover_pct":69.8,"n":14},{"location_id":44,"wave":"October 2024","enps":-53.8,"vol_turnover_pct":67.3,"n":13},{"location_id":45,"wave":"October 2024","enps":-21.4,"vol_turnover_pct":32.1,"n":14},{"location_id":46,"wave":"October 2024","enps":-30.8,"vol_turnover_pct":54.9,"n":13},{"location_id":48,"wave":"October 2024","enps":-38.9,"vol_turnover_pct":48.6,"n":18},{"location_id":49,"wave":"October 2024","enps":18.2,"vol_turnover_pct":10.8,"n":11},{"location_id":50,"wave":"October 2024","enps":-18.2,"vol_turnover_pct":90.6,"n":11},{"location_id":51,"wave":"October 2024","enps":-28.0,"vol_turnover_pct":29.0,"n":25},{"location_id":53,"wave":"October 2024","enps":-55.6,"vol_turnover_pct":14.6,"n":18},{"location_id":54,"wave":"October 2024","enps":-23.1,"vol_turnover_pct":55.0,"n":13},{"location_id":57,"wave":"October 2024","enps":-38.1,"vol_turnover_pct":65.1,"n":21},{"location_id":58,"wave":"October 2024","enps":11.1,"vol_turnover_pct":13.6,"n":18},{"location_id":59,"wave":"October 2024","enps":27.8,"vol_turnover_pct":14.6,"n":18},{"location_id":60,"wave":"October 2024","enps":0.0,"vol_turnover_pct":20.5,"n":15},{"location_id":61,"wave":"October 2024","enps":-30.0,"vol_turnover_pct":55.8,"n":20},{"location_id":62,"wave":"October 2024","enps":-8.0,"vol_turnover_pct":9.5,"n":25},{"location_id":64,"wave":"October 2024","enps":-38.5,"vol_turnover_pct":34.9,"n":26},{"location_id":5,"wave":"October 2025","enps":0.0,"vol_turnover_pct":24.4,"n":21},{"location_id":6,"wave":"October 2025","enps":7.7,"vol_turnover_pct":27.1,"n":13},{"location_id":7,"wave":"October 2025","enps":50.0,"vol_turnover_pct":13.4,"n":18},{"location_id":9,"wave":"October 2025","enps":-33.3,"vol_turnover_pct":32.4,"n":12},{"location_id":10,"wave":"October 2025","enps":30.8,"vol_turnover_pct":9.6,"n":26},{"location_id":11,"wave":"October 2025","enps":57.1,"vol_turnover_pct":6.7,"n":21},{"location_id":12,"wave":"October 2025","enps":5.9,"vol_turnover_pct":13.6,"n":17},{"location_id":13,"wave":"October 2025","enps":-17.6,"vol_turnover_pct":24.6,"n":17},{"location_id":14,"wave":"October 2025","enps":14.3,"vol_turnover_pct":19.6,"n":21},{"location_id":15,"wave":"October 2025","enps":-52.9,"vol_turnover_pct":55.8,"n":17},{"location_id":16,"wave":"October 2025","enps":16.7,"vol_turnover_pct":24.3,"n":18},{"location_id":17,"wave":"October 2025","enps":11.8,"vol_turnover_pct":13.6,"n":17},{"location_id":18,"wave":"October 2025","enps":68.8,"vol_turnover_pct":6.7,"n":16},{"location_id":19,"wave":"October 2025","enps":-9.1,"vol_turnover_pct":21.2,"n":11},{"location_id":20,"wave":"October 2025","enps":14.8,"vol_turnover_pct":40.2,"n":27},{"location_id":21,"wave":"October 2025","enps":-26.1,"vol_turnover_pct":14.6,"n":23},{"location_id":22,"wave":"October 2025","enps":0.0,"vol_turnover_pct":20.5,"n":18},{"location_id":23,"wave":"October 2025","enps":46.7,"vol_turnover_pct":0.0,"n":15},{"location_id":24,"wave":"October 2025","enps":-78.6,"vol_turnover_pct":34.5,"n":14},{"location_id":26,"wave":"October 2025","enps":9.1,"vol_turnover_pct":44.6,"n":22},{"location_id":27,"wave":"October 2025","enps":9.1,"vol_turnover_pct":35.0,"n":22},{"location_id":28,"wave":"October 2025","enps":-22.2,"vol_turnover_pct":20.6,"n":18},{"location_id":29,"wave":"October 2025","enps":45.5,"vol_turnover_pct":27.3,"n":22},{"location_id":30,"wave":"October 2025","enps":42.9,"vol_turnover_pct":20.7,"n":21},{"location_id":31,"wave":"October 2025","enps":4.5,"vol_turnover_pct":34.7,"n":22},{"location_id":32,"wave":"October 2025","enps":-24.0,"vol_turnover_pct":24.1,"n":25},{"location_id":33,"wave":"October 2025","enps":-46.2,"vol_turnover_pct":64.3,"n":13},{"location_id":34,"wave":"October 2025","enps":-31.2,"vol_turnover_pct":41.1,"n":16},{"location_id":35,"wave":"October 2025","enps":41.2,"vol_turnover_pct":21.6,"n":17},{"location_id":36,"wave":"October 2025","enps":42.1,"vol_turnover_pct":13.6,"n":19},{"location_id":37,"wave":"October 2025","enps":0.0,"vol_turnover_pct":19.5,"n":29},{"location_id":38,"wave":"October 2025","enps":0.0,"vol_turnover_pct":0.0,"n":20},{"location_id":39,"wave":"October 2025","enps":-38.5,"vol_turnover_pct":22.4,"n":13},{"location_id":40,"wave":"October 2025","enps":-14.8,"vol_turnover_pct":44.6,"n":27},{"location_id":41,"wave":"October 2025","enps":30.8,"vol_turnover_pct":20.6,"n":13},{"location_id":42,"wave":"October 2025","enps":-4.5,"vol_turnover_pct":41.6,"n":22},{"location_id":43,"wave":"October 2025","enps":-7.1,"vol_turnover_pct":27.4,"n":14},{"location_id":44,"wave":"October 2025","enps":-21.4,"vol_turnover_pct":31.9,"n":14},{"location_id":46,"wave":"October 2025","enps":0.0,"vol_turnover_pct":34.7,"n":14},{"location_id":47,"wave":"October 2025","enps":-41.7,"vol_turnover_pct":53.6,"n":12},{"location_id":48,"wave":"October 2025","enps":47.6,"vol_turnover_pct":6.7,"n":21},{"location_id":49,"wave":"October 2025","enps":20.0,"vol_turnover_pct":10.7,"n":10},{"location_id":50,"wave":"October 2025","enps":10.0,"vol_turnover_pct":32.4,"n":10},{"location_id":51,"wave":"October 2025","enps":21.1,"vol_turnover_pct":45.0,"n":19},{"location_id":52,"wave":"October 2025","enps":27.8,"vol_turnover_pct":6.7,"n":18},{"location_id":53,"wave":"October 2025","enps":24.0,"vol_turnover_pct":9.6,"n":25},{"location_id":54,"wave":"October 2025","enps":-23.1,"vol_turnover_pct":10.6,"n":13},{"location_id":56,"wave":"October 2025","enps":50.0,"vol_turnover_pct":32.4,"n":10},{"location_id":57,"wave":"October 2025","enps":31.8,"vol_turnover_pct":27.4,"n":22},{"location_id":58,"wave":"October 2025","enps":-14.3,"vol_turnover_pct":34.9,"n":14},{"location_id":59,"wave":"October 2025","enps":33.3,"vol_turnover_pct":19.3,"n":21},{"location_id":60,"wave":"October 2025","enps":10.5,"vol_turnover_pct":0.0,"n":19},{"location_id":61,"wave":"October 2025","enps":-33.3,"vol_turnover_pct":41.4,"n":12},{"location_id":62,"wave":"October 2025","enps":41.2,"vol_turnover_pct":9.7,"n":17},{"location_id":64,"wave":"October 2025","enps":-3.3,"vol_turnover_pct":29.8,"n":30}]},"q2_losing":{"vol_leavers":2224,"share_first_year_pct":52.4,"share_first_6m_pct":36.6,"tenure_at_exit":[{"band":"0-3 months","pct":23.4},{"band":"3-6 months","pct":13.2},{"band":"6-12 months","pct":15.8},{"band":"1-2 years","pct":18.3},{"band":"2-5 years","pct":21.5},{"band":"5+ years","pct":7.8}],"cohort_hires":1920,"cohort_fy_resign_pct":43.7,"by_source":[{"recruitment_source":"Employee Referral","hires":271,"fy_leavers":56,"fy_resign_pct":20.66},{"recruitment_source":"Social Media","hires":269,"fy_leavers":100,"fy_resign_pct":37.17},{"recruitment_source":"Careers Website","hires":353,"fy_leavers":142,"fy_resign_pct":40.23},{"recruitment_source":"Recruitment Agency","hires":330,"fy_leavers":167,"fy_resign_pct":50.61},{"recruitment_source":"Job Board","hires":697,"fy_leavers":374,"fy_resign_pct":53.66}],"source_spread_pp":33.0,"source_chi2_p":1.37e-20,"by_age":[{"age_band":"18-24","vol_leavers":770,"hc_rows":16982,"months":33,"avg_headcount":514.61,"vol_turnover_pct":54.41},{"age_band":"25-34","vol_leavers":603,"hc_rows":24929,"months":33,"avg_headcount":755.42,"vol_turnover_pct":29.03},{"age_band":"35-44","vol_leavers":361,"hc_rows":20678,"months":33,"avg_headcount":626.61,"vol_turnover_pct":20.95},{"age_band":"45-54","vol_leavers":265,"hc_rows":16375,"months":33,"avg_headcount":496.21,"vol_turnover_pct":19.42},{"age_band":"55 and over","vol_leavers":225,"hc_rows":12652,"months":33,"avg_headcount":383.39,"vol_turnover_pct":21.34}],"age_ratio":2.8,"fy_store_by_hire_period":{"Post-Reset":40.7,"Pre-Reset":47.6,"Transition":37.0},"fy_comparator_by_hire_period":{"Distribution Centre":{"Post-Reset":25.0,"Pre-Reset":43.5,"Transition":38.1},"Contact Centre":{"Post-Reset":55.0,"Pre-Reset":43.9,"Transition":33.3}}},"q3_recruitment":{"filled_reqs":2796,"ttf_median_all":21.0,"ttf_mean_all":22.9,"by_family":[{"job_family":"Store Operations","median":19.0,"mean":20.4,"reqs":1999,"p75":25.0},{"job_family":"Logistics","median":25.0,"mean":26.1,"reqs":420,"p75":31.0},{"job_family":"Customer Service","median":27.0,"mean":28.4,"reqs":258,"p75":33.0},{"job_family":"Support Functions","median":29.0,"mean":31.3,"reqs":46,"p75":39.8},{"job_family":"Commercial","median":38.0,"mean":40.4,"reqs":41,"p75":47.0},{"job_family":"Technology","median":62.0,"mean":62.3,"reqs":32,"p75":89.2}],"kruskal_p":6.55e-76,"by_source":[{"recruitment_source":"Employee Referral","reqs":403,"offers":422,"accepted":388,"applications":17780,"acceptance_pct":91.94,"apps_per_hire":45.82,"median_ttf":21.0,"fy_resign_pct":20.66,"score_rank":1.0},{"recruitment_source":"Recruitment Agency","reqs":507,"offers":586,"accepted":475,"applications":21672,"acceptance_pct":81.06,"apps_per_hire":45.63,"median_ttf":23.0,"fy_resign_pct":50.61,"score_rank":4.0},{"recruitment_source":"Social Media","reqs":377,"offers":455,"accepted":366,"applications":16553,"acceptance_pct":80.44,"apps_per_hire":45.23,"median_ttf":19.0,"fy_resign_pct":37.17,"score_rank":2.0},{"recruitment_source":"Careers Website","reqs":509,"offers":614,"accepted":488,"applications":24169,"acceptance_pct":79.48,"apps_per_hire":49.53,"median_ttf":21.0,"fy_resign_pct":40.23,"score_rank":3.0},{"recruitment_source":"Job Board","reqs":1008,"offers":1224,"accepted":962,"applications":45994,"acceptance_pct":78.59,"apps_per_hire":47.81,"median_ttf":21.0,"fy_resign_pct":53.66,"score_rank":5.0}],"acceptance_chi2_p":8.24e-08,"acceptance_overall_pct":81.2},"q4_absence":{"company_rate_pct":2.71,"by_site_type":[{"site_type":"Contact Centre","lost":4955.03,"avail":128557.56,"rate_pct":3.854,"vs_company_pp":1.141},{"site_type":"Distribution Centre","lost":14826.49,"avail":378580.86,"rate_pct":3.916,"vs_company_pp":1.203},{"site_type":"Head Office","lost":1941.58,"avail":166114.18,"rate_pct":1.169,"vs_company_pp":-1.544},{"site_type":"Store","lost":21947.47,"avail":936345.77,"rate_pct":2.344,"vs_company_pp":-0.369}],"by_shift":[{"shift":"Day","lost":35420.52,"avail":1467435.81,"rate_pct":2.414,"vs_company_pp":-0.299},{"shift":"Night","lost":8250.05,"avail":142162.56,"rate_pct":5.803,"vs_company_pp":3.09}],"by_quarter":[{"quarter_of_year":1,"lost":14318.57,"avail":429689.31,"rate_pct":3.332,"vs_company_pp":0.619},{"quarter_of_year":2,"lost":10689.11,"avail":437851.1,"rate_pct":2.441,"vs_company_pp":-0.272},{"quarter_of_year":3,"lost":10163.59,"avail":445825.6,"rate_pct":2.28,"vs_company_pp":-0.433},{"quarter_of_year":4,"lost":8499.3,"avail":296232.36,"rate_pct":2.869,"vs_company_pp":0.156}],"by_type_shift":[{"site_type":"Contact Centre","shift":"Day","lost":4955.03,"avail":128557.56,"rate_pct":3.854,"vs_company_pp":1.141},{"site_type":"Distribution Centre","shift":"Day","lost":6576.44,"avail":236418.3,"rate_pct":2.782,"vs_company_pp":0.069},{"site_type":"Distribution Centre","shift":"Night","lost":8250.05,"avail":142162.56,"rate_pct":5.803,"vs_company_pp":3.09},{"site_type":"Head Office","shift":"Day","lost":1941.58,"avail":166114.18,"rate_pct":1.169,"vs_company_pp":-1.544},{"site_type":"Store","shift":"Day","lost":21947.47,"avail":936345.77,"rate_pct":2.344,"vs_company_pp":-0.369}],"dc_night_minus_day_pp":3.03,"dc_night_minus_day_ci":[2.35,3.7],"reasons":[{"absence_reason":"Gastrointestinal","days_lost":1388.2,"spells":854,"share_days_pct":3.2},{"absence_reason":"Injury","days_lost":3574.5,"spells":297,"share_days_pct":8.2},{"absence_reason":"Mental Health","days_lost":10449.6,"spells":686,"share_days_pct":23.9},{"absence_reason":"Minor Illness","days_lost":6630.4,"spells":2679,"share_days_pct":15.2},{"absence_reason":"Musculoskeletal","days_lost":12170.1,"spells":938,"share_days_pct":27.9},{"absence_reason":"Other","days_lost":4398.8,"spells":669,"share_days_pct":10.1},{"absence_reason":"Respiratory","days_lost":5058.9,"spells":1137,"share_days_pct":11.6}],"long_term_share_days_pct":41.4,"long_term_share_spells_pct":9.6,"by_calendar_quarter":[{"quarter_label":"2024 Q1","lost":4714.53,"avail":142646.79,"rate_pct":3.305},{"quarter_label":"2024 Q2","lost":3746.36,"avail":142555.47,"rate_pct":2.628},{"quarter_label":"2024 Q3","lost":3564.73,"avail":144617.11,"rate_pct":2.465},{"quarter_label":"2024 Q4","lost":3873.77,"avail":145166.58,"rate_pct":2.668},{"quarter_label":"2025 Q1","lost":5170.83,"avail":141029.76,"rate_pct":3.666},{"quarter_label":"2025 Q2","lost":3447.23,"avail":147136.62,"rate_pct":2.343},{"quarter_label":"2025 Q3","lost":3614.56,"avail":150110.4,"rate_pct":2.408},{"quarter_label":"2025 Q4","lost":4625.53,"avail":151065.78,"rate_pct":3.062},{"quarter_label":"2026 Q1","lost":4433.21,"avail":146012.76,"rate_pct":3.036},{"quarter_label":"2026 Q2","lost":3495.52,"avail":148159.01,"rate_pct":2.359},{"quarter_label":"2026 Q3","lost":2984.3,"avail":151098.09,"rate_pct":1.975}]},"q5_pay":{"snapshot":"2026-04-30","snapshot_headcount":2793,"pct_female":53.2,"median_male":14.19,"median_female":13.3,"gap_median_pct":6.3,"gap_mean_pct":4.3,"by_grade":[{"grade_code":"G1","Female":13.21,"Male":13.22,"n":1388,"pct_female":64.63,"within_grade_gap_pct":0.08},{"grade_code":"G2","Female":14.3,"Male":14.29,"n":808,"pct_female":37.38,"within_grade_gap_pct":-0.07},{"grade_code":"G3","Female":15.2,"Male":15.17,"n":292,"pct_female":48.97,"within_grade_gap_pct":-0.2},{"grade_code":"G4","Female":18.07,"Male":18.79,"n":129,"pct_female":58.91,"within_grade_gap_pct":3.83},{"grade_code":"G5","Female":23.69,"Male":24.0,"n":140,"pct_female":41.43,"within_grade_gap_pct":1.29},{"grade_code":"G6","Female":31.38,"Male":31.34,"n":29,"pct_female":27.59,"within_grade_gap_pct":-0.11},{"grade_code":"G7","Female":63.7,"Male":64.86,"n":6,"pct_female":33.33,"within_grade_gap_pct":1.79},{"grade_code":"G8","Female":127.77,"Male":NaN,"n":1,"pct_female":100.0,"within_grade_gap_pct":NaN}],"quartiles_pct_female":[{"pay_quartile":"Lower","pct_female":66.7},{"pay_quartile":"Lower middle","pct_female":62.5},{"pay_quartile":"Upper middle","pct_female":37.0},{"pay_quartile":"Upper","pct_female":46.8}],"by_site_type":[{"site_type":"Contact Centre","n":206,"pct_female":66.02,"median_hourly":14.38},{"site_type":"Distribution Centre","n":544,"pct_female":18.93,"median_hourly":14.32},{"site_type":"Head Office","n":235,"pct_female":49.36,"median_hourly":19.56},{"site_type":"Store","n":1808,"pct_female":62.61,"median_hourly":13.25}],"by_shift":[{"shift":"Day","n":2588,"pct_female":56.07,"median_hourly":13.37},{"shift":"Night","n":205,"pct_female":17.56,"median_hourly":14.33}],"adjusted":[{"model":"A: gender only","female effect %":-3.8268,"CI low %":-5.1147,"CI high %":-2.5215,"p":0.0,"R\u00b2":0.0116},{"model":"B: + grade","female effect %":-0.0913,"CI low %":-0.2641,"CI high %":0.0818,"p":0.3009,"R\u00b2":0.9846},{"model":"C: + grade, site, shift","female effect %":-0.1283,"CI low %":-0.3105,"CI high %":0.0542,"p":0.1682,"R\u00b2":0.9846}],"explained_by_grade_pct":98.0},"model":{"population":1920,"positive_rate_pct":43.7,"best_model":"Logistic regression (all features)","results":[{"model":"Baseline: base rate","cv_roc_auc":0.5,"cv_sd":0.0,"test_roc_auc":0.5,"test_pr_auc":0.438,"brier":0.246,"top20_capture_pct":20.476,"top20_precision_pct":44.792},{"model":"Baseline: source only (logit)","cv_roc_auc":0.63,"cv_sd":0.026,"test_roc_auc":0.583,"test_pr_auc":0.487,"brier":0.242,"top20_capture_pct":20.952,"top20_precision_pct":45.833},{"model":"Logistic regression (all features)","cv_roc_auc":0.675,"cv_sd":0.031,"test_roc_auc":0.651,"test_pr_auc":0.597,"brier":0.231,"top20_capture_pct":29.048,"top20_precision_pct":63.542},{"model":"Gradient boosting","cv_roc_auc":0.651,"cv_sd":0.022,"test_roc_auc":0.625,"test_pr_auc":0.583,"brier":0.24,"top20_capture_pct":27.143,"top20_precision_pct":59.375}],"top_odds_ratios":[{"feature":"recruitment_source_Employee Referral","coef":-1.1,"odds_ratio":0.33},{"feature":"region_South West","coef":-0.91,"odds_ratio":0.4},{"feature":"age_band_45-54","coef":-0.75,"odds_ratio":0.47},{"feature":"site_type_Head Office","coef":-0.74,"odds_ratio":0.48},{"feature":"recruitment_source_Job Board","coef":0.63,"odds_ratio":1.87},{"feature":"recruitment_source_Recruitment Agency","coef":0.59,"odds_ratio":1.8},{"feature":"age_band_35-44","coef":-0.56,"odds_ratio":0.57},{"feature":"job_family_Customer Service","coef":0.43,"odds_ratio":1.54},{"feature":"age_band_55 and over","coef":-0.42,"odds_ratio":0.65},{"feature":"store_format_Standard","coef":-0.39,"odds_ratio":0.68},{"feature":"age_band_25-34","coef":-0.35,"odds_ratio":0.71},{"feature":"store_format_Large Format","coef":-0.33,"odds_ratio":0.72},{"feature":"region_North West","coef":0.32,"odds_ratio":1.38},{"feature":"store_format_Not Applicable","coef":-0.32,"odds_ratio":0.73}],"permutation_importance":[{"feature":"recruitment_source","auc_drop":0.0778,"sd":0.0147},{"feature":"age_band","auc_drop":0.0316,"sd":0.0082},{"feature":"store_format","auc_drop":0.0105,"sd":0.0044},{"feature":"hourly_rate","auc_drop":0.0086,"sd":0.0032},{"feature":"region","auc_drop":0.0085,"sd":0.007},{"feature":"site_type","auc_drop":0.0069,"sd":0.0057},{"feature":"reset_period","auc_drop":0.0061,"sd":0.0042},{"feature":"hire_quarter","auc_drop":0.0029,"sd":0.0017},{"feature":"contract_type","auc_drop":0.0017,"sd":0.0013},{"feature":"shift","auc_drop":0.0016,"sd":0.0007}],"tiers":[{"tier":"Very low","hires":96,"predicted_risk":17.7,"actual_first_year_resign":22.9},{"tier":"Low","hires":96,"predicted_risk":32.9,"actual_first_year_resign":40.6},{"tier":"Medium","hires":96,"predicted_risk":44.1,"actual_first_year_resign":42.7},{"tier":"High","hires":96,"predicted_risk":54.0,"actual_first_year_resign":49.0},{"tier":"Very high","hires":96,"predicted_risk":65.6,"actual_first_year_resign":63.5}],"tier_lift":2.8}};
+const C = {blue:"#2B78A8",terra:"#D2742F",plum:"#9C5FA6",green:"#4E9A6E",mist:"#9AA5AB",text:"#4A4A4A",text2:"#5F6B72",grid:"#ECE9E2",line:"#E4E0D7",good:"#1F7A8C",bad:"#B8452F",warn:"#8C6510",band:"#EDEAE3"};
+const NS = "http://www.w3.org/2000/svg";
+const fmt = (v, d=1) => (v>0?"":"") + Number(v).toFixed(d);
+const sgn = (v, d=1) => (v>0?"+":v<0?"−":"") + Math.abs(v).toFixed(d);
+
+/* ---------- tooltip ---------- */
+const tt = document.getElementById("tt");
+document.addEventListener("mousemove", e => {
+  const t = e.target.closest("[data-tip]");
+  if (!t) { tt.style.opacity = 0; return; }
+  tt.innerHTML = t.getAttribute("data-tip");
+  const x = Math.min(e.clientX + 14, innerWidth - tt.offsetWidth - 8), y = Math.min(e.clientY + 14, innerHeight - tt.offsetHeight - 8);
+  tt.style.left = x + "px"; tt.style.top = y + "px"; tt.style.opacity = 1;
+});
+
+/* ---------- svg helpers ---------- */
+function svgFor(id){
+  const host = document.getElementById(id); host.innerHTML = "";
+  const w = host.clientWidth || 300, h = host.clientHeight || 160;
+  const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", `0 0 ${w} ${h}`); s.setAttribute("role","img");
+  host.appendChild(s); return {s, w, h};
+}
+function el(parent, tag, attrs={}, text){
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text !== undefined) n.textContent = text;
+  parent.appendChild(n); return n;
+}
+function rbar(g, x, y, w, h, fill, tip, horiz){      // 4px rounded data-end, square baseline
+  const r = Math.min(4, Math.abs(horiz ? h : w) / 2, Math.abs(horiz ? w : h));
+  let d;
+  if (horiz){ if (w < 0){ x += w; w = -w; d = `M${x+w},${y}H${x+r}Q${x},${y} ${x},${y+r}V${y+h-r}Q${x},${y+h} ${x+r},${y+h}H${x+w}Z`; }
+              else d = `M${x},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h-r}Q${x+w},${y+h} ${x+w-r},${y+h}H${x}Z`; }
+  else { if (h < 0){ d = `M${x},${y}V${y-h-r}Q${x},${y-h} ${x+r},${y-h}H${x+w-r}Q${x+w},${y-h} ${x+w},${y-h-r}V${y}Z`; }
+         else d = `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`; }
+  const p = el(g, "path", {d, fill, class:"hit"}); if (tip) p.setAttribute("data-tip", tip); return p;
+}
+const T = (g, x, y, s, o={}) => el(g, "text", Object.assign({x, y, "font-size":10.5, fill:C.text}, o), s);
+
+/* horizontal bars: rows=[{label, values:[..], tips:[..]}], colors per series */
+function hbars(id, rows, colors, o={}){
+  const {s, w, h} = svgFor(id);
+  const L = o.labelW ?? 118, R = 44, top = 4, bottom = o.axis ? 16 : 4;
+  const n = rows.length, k = rows[0].values.length;
+  const band = (h - top - bottom) / n, bh = Math.min(o.barH ?? 14, (band - 4) / k);
+  const all = rows.flatMap(r => r.values), mn = Math.min(0, ...all, o.min ?? 0), mx = Math.max(...all, o.max ?? 0);
+  const sx = v => L + (v - mn) / (mx - mn || 1) * (w - L - R);
+  if (o.ref !== undefined){ el(s,"line",{x1:sx(o.ref),x2:sx(o.ref),y1:top,y2:h-bottom,stroke:C.text,"stroke-dasharray":"3 3","stroke-width":1});
+                            if (o.refLabel) T(s, sx(o.ref)+3, h-bottom+12, o.refLabel, {"font-size":9.5, fill:C.text2}); }
+  if (mn < 0) el(s,"line",{x1:sx(0),x2:sx(0),y1:top,y2:h-bottom,stroke:C.mist,"stroke-width":1});
+  rows.forEach((r, i) => {
+    const cy = top + i * band + band / 2, y0 = cy - (k * bh + (k - 1) * 2) / 2;
+    T(s, L - 6, cy + 3.5, r.label, {"text-anchor":"end"});
+    r.values.forEach((v, j) => {
+      const y = y0 + j * (bh + 2), c = typeof colors === "function" ? colors(v, i, j) : colors[j];
+      rbar(s, sx(0), y, sx(v) - sx(0), bh, c, r.tips ? r.tips[j] : null, true);
+      if (o.labels !== false && (o.labelLast ? j === k - 1 : true))
+        T(s, v >= 0 ? sx(v) + 4 : sx(v) - 4, y + bh / 2 + 3.5, (o.fmt || (x => fmt(x)))(v), {"text-anchor": v >= 0 ? "start" : "end", "font-size":10});
+    });
+  });
+}
+/* vertical bars */
+function vbars(id, cats, series, colors, o={}){
+  const {s, w, h} = svgFor(id);
+  const L = 30, R = 6, top = 14, bottom = 18;
+  const k = series.length, all = series.flat(), mn = Math.min(0, ...all);
+  const raw = (o.max ?? Math.max(...all) * 1.12) / 4, mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(m => m >= raw), mx = step * 4;
+  const sy = v => top + (1 - (v - mn) / (mx - mn)) * (h - top - bottom);
+  for (let v = 0; v <= mx + 1e-9; v += step){ const y = sy(v);
+    el(s,"line",{x1:L,x2:w-R,y1:y,y2:y,stroke:C.grid}); T(s, L-4, y+3, (o.tick||(x=>Math.round(x)))(v), {"text-anchor":"end","font-size":9.5,fill:C.text2}); }
+  const band = (w - L - R) / cats.length, bw = Math.min(o.barW ?? 34, (band - 8) / k);
+  cats.forEach((c, i) => {
+    const cx = L + i * band + band / 2;
+    T(s, cx, h - 4, c, {"text-anchor":"middle","font-size":10});
+    series.forEach((ser, j) => {
+      const v = ser[i], x = cx - (k * bw + (k - 1) * 2) / 2 + j * (bw + 2);
+      const col = typeof colors === "function" ? colors(v, i, j) : colors[j];
+      rbar(s, x, sy(Math.max(v,0)), bw, Math.abs(sy(v) - sy(0)), col, o.tips ? o.tips(i, j) : null, false);
+      if (o.labels !== false) T(s, x + bw / 2, sy(Math.max(v,0)) - 3, (o.fmt || (x => fmt(x,0)))(v), {"text-anchor":"middle","font-size":9.5});
+    });
+  });
+  if (o.ref !== undefined){ el(s,"line",{x1:L,x2:w-R,y1:sy(o.ref),y2:sy(o.ref),stroke:C.text,"stroke-dasharray":"3 3"}); }
+  return {s, sy};
+}
+
+/* ================================ PAGE 1 ================================ */
+const q1 = D.q1_reset, grp = Object.fromEntries(q1.by_group.map(r => [r.comparison_group, r]));
+const st = grp["Reset (Stores)"], cp = grp["Comparator (DC + CC)"];
+const enps = Object.fromEntries(q1.enps_by_wave.map(r => [r.group, r]));
+function kpis(id, items){
+  document.getElementById(id).innerHTML = items.map(k => `<div class="kpi" data-tip="${k.tip||""}"><div class="lbl">${k.lbl}</div><div class="val">${k.val}</div><div class="delta">${k.delta||"&nbsp;"}</div></div>`).join("");
+}
+kpis("kpis1", [
+  {lbl:"Store vol. turnover, Post-Reset", val:fmt(st["Post-Reset"])+"%", delta:`<span class="good">▼ ${fmt(-st.change_pp)} pp</span> vs ${fmt(st["Pre-Reset"])}% Pre`, tip:"<b>Stores</b>annualised voluntary turnover, Jul 2025–Sep 2026"},
+  {lbl:"Comparator (DC + CC), Post-Reset", val:fmt(cp["Post-Reset"])+"%", delta:`<span class="warn">● ${sgn(cp.change_pp)} pp</span> vs ${fmt(cp["Pre-Reset"])}% Pre`},
+  {lbl:"Difference-in-differences", val:sgn(q1.did_pp)+" pp", delta:`<span class="good">▼</span> rate ratio ${q1.did_rate_ratio} (CI ${q1.did_ci[0]}–${q1.did_ci[1]})`, tip:"<b>Poisson GLM</b>site-month counts, site-clustered SEs, p < 0.001"},
+  {lbl:"Stores where turnover fell", val:`${q1.stores_down} / ${q1.stores_evaluated}`, delta:`median store ${sgn(q1.store_change_median_pp)} pp`},
+  {lbl:"Store eNPS, Oct 2025", val:sgn(enps.Store["October 2025"]), delta:`<span class="good">▲ ${fmt(enps.Store["October 2025"]-enps.Store["October 2024"])}</span> vs Oct 2024 (${sgn(enps.Store["October 2024"])})`},
+  {lbl:"eNPS → next-6-month turnover", val:"r = "+sgn(q1.enps_turnover_r,2), delta:`+10 eNPS ≈ ${sgn(q1.enps_slope_per10)} pp turnover`, tip:`<b>${q1.enps_turnover_n} store-waves</b>Oct 2024 + Oct 2025, sites with ≥10 responses`},
+]);
+document.getElementById("lg-trend").innerHTML = `<span><i class="ln" style="background:${C.blue}"></i>Reset (Stores)</span><span><i class="ln" style="background:${C.terra}"></i>Comparator (DC + CC)</span>`;
+let trendMode = "both";
+function drawTrend(){
+  const {s, w, h} = svgFor("c-trend"), data = q1.monthly_trend;
+  const L = 30, R = 64, top = 8, bottom = 18;
+  const dates = data.map(d => new Date(d.month)), t0 = +dates[0], t1 = +dates[dates.length-1];
+  const sx = t => L + (t - t0) / (t1 - t0) * (w - L - R), mx = 50, sy = v => top + (1 - v / mx) * (h - top - bottom);
+  el(s, "rect", {x:sx(+new Date("2025-04-01")), width:sx(+new Date("2025-06-30"))-sx(+new Date("2025-04-01")), y:top, height:h-top-bottom, fill:C.band});
+  T(s, sx(+new Date("2025-05-15")), top + 10, "Transition", {"text-anchor":"middle","font-size":9.5,fill:C.text2});
+  for (let v = 0; v <= 50; v += 10){ el(s,"line",{x1:L,x2:w-R,y1:sy(v),y2:sy(v),stroke:C.grid}); T(s, L-4, sy(v)+3, v, {"text-anchor":"end","font-size":9.5,fill:C.text2}); }
+  dates.forEach((d, i) => { if (d.getMonth() % 4 === 0) T(s, sx(+d), h-4, d.toLocaleString("en-GB",{month:"short",year:"2-digit"}), {"text-anchor":"middle","font-size":9.5,fill:C.text2}); });
+  const ser = [["stores", C.blue, "Stores"], ["comparator", C.terra, "DC + CC"]].filter(x => trendMode === "both" || (trendMode === "stores" ? x[0] === "stores" : x[0] === "comparator"));
+  ser.forEach(([k, col, nm]) => {
+    el(s, "path", {d: data.map((d, i) => (i ? "L" : "M") + sx(+dates[i]) + "," + sy(d[k])).join(""), fill:"none", stroke:col, "stroke-width":2, "stroke-linejoin":"round"});
+    const last = data[data.length-1]; T(s, sx(t1)+6, sy(last[k])+3.5, `${nm} ${fmt(last[k])}%`, {"font-size":10});
+  });
+  // crosshair hover
+  const cross = el(s, "line", {y1:top, y2:h-bottom, stroke:C.mist, "stroke-width":1, opacity:0});
+  const dots = ser.map(([k, col]) => el(s, "circle", {r:4.5, fill:col, stroke:"#fff", "stroke-width":2, opacity:0}));
+  const ov = el(s, "rect", {x:L, y:top, width:w-L-R, height:h-top-bottom, fill:"transparent"});
+  ov.addEventListener("mousemove", e => {
+    const b = s.getBoundingClientRect(), px = (e.clientX - b.left) * w / b.width;
+    let i = Math.round((px - L) / (w - L - R) * (data.length - 1)); i = Math.max(0, Math.min(data.length - 1, i));
+    const x = sx(+dates[i]); cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.setAttribute("opacity", 1);
+    ser.forEach(([k], j) => { dots[j].setAttribute("cx", x); dots[j].setAttribute("cy", sy(data[i][k])); dots[j].setAttribute("opacity", 1); });
+    ov.setAttribute("data-tip", `<b>${dates[i].toLocaleString("en-GB",{month:"long",year:"numeric"})}</b>` + ser.map(([k,,nm]) => `${nm}: ${fmt(data[i][k])}%`).join("<br>"));
+  });
+  ov.addEventListener("mouseleave", () => { cross.setAttribute("opacity", 0); dots.forEach(d => d.setAttribute("opacity", 0)); });
+}
+function drawP1(){
+  drawTrend();
+  const order = ["Store","Contact Centre","Distribution Centre","Head Office"];
+  const site = Object.fromEntries(q1.by_site_type.map(r => [r.site_type, r]));
+  hbars("c-site", order.map(k => ({label:k, values:[site[k]["Pre-Reset"], site[k]["Post-Reset"]],
+        tips:[`<b>${k} · Pre-Reset</b>${fmt(site[k]["Pre-Reset"])}%`, `<b>${k} · Post-Reset</b>${fmt(site[k]["Post-Reset"])}% (${sgn(site[k].change_pp)} pp)`]})),
+        [C.mist, C.blue], {labelW:104, barH:11, fmt:x => fmt(x)+"%"});
+  const rs = q1.store_reasons.slice().sort((a,b) => b["Pre-Reset rate"] - a["Pre-Reset rate"]).slice(0, 6);
+  hbars("c-reasons", rs.map(r => ({label:r.reason.replace("Hours and Scheduling","Hours & scheduling").replace("Personal Circumstances","Personal"), values:[r["Pre-Reset rate"], r["Post-Reset rate"]],
+        tips:[`<b>${r.reason} · Pre</b>${fmt(r["Pre-Reset rate"])}% a year · ${fmt(r["Pre-Reset"])}% of leavers`, `<b>${r.reason} · Post</b>${fmt(r["Post-Reset rate"])}% a year · ${fmt(r["Post-Reset"])}% of leavers`]})),
+        [C.mist, C.blue], {labelW:104, barH:8, fmt:x => fmt(x)});
+  // eNPS lines
+  document.getElementById("lg-enps").innerHTML = [["Store",C.blue],["DC + CC",C.terra],["Head Office",C.plum]].map(([n,c]) => `<span><i class="ln" style="background:${c}"></i>${n}</span>`).join("");
+  { const {s, w, h} = svgFor("c-enps"), waves = ["October 2024","October 2025","June 2026"];
+    const L = 30, R = 30, top = 8, bottom = 18, mn = -20, mx = 40, sy = v => top + (1 - (v - mn) / (mx - mn)) * (h - top - bottom), sx = i => L + i * (w - L - R) / 2;
+    [-20,0,20,40].forEach(v => { el(s,"line",{x1:L,x2:w-R,y1:sy(v),y2:sy(v),stroke:v===0?C.mist:C.grid}); T(s,L-4,sy(v)+3,v,{"text-anchor":"end","font-size":9.5,fill:C.text2}); });
+    waves.forEach((wv,i) => T(s, sx(i), h-4, wv.replace("October","Oct"), {"text-anchor":"middle","font-size":9.5,fill:C.text2}));
+    [["Store",C.blue],["DC + CC",C.terra],["Head Office",C.plum]].forEach(([g,c]) => {
+      el(s,"path",{d:waves.map((wv,i)=>(i?"L":"M")+sx(i)+","+sy(enps[g][wv])).join(""),fill:"none",stroke:c,"stroke-width":2});
+      waves.forEach((wv,i) => el(s,"circle",{cx:sx(i),cy:sy(enps[g][wv]),r:4.5,fill:c,stroke:"#fff","stroke-width":2,class:"hit","data-tip":`<b>${g} · ${wv}</b>eNPS ${sgn(enps[g][wv])}`}));
+    });
+    T(s, sx(2)+7, sy(enps.Store["June 2026"])+3.5, sgn(enps.Store["June 2026"]), {"font-size":9.5});
+  }
+  // store change sorted bars
+  { const {s, w, h} = svgFor("c-stores"), d = q1.store_change.slice().sort((a,b)=>a.change_pp-b.change_pp);
+    const L = 28, R = 6, top = 6, bottom = 14, mn = -75, mx = 25, sy = v => top + (1 - (v - mn) / (mx - mn)) * (h - top - bottom);
+    [-75,-50,-25,0,25].forEach(v => { el(s,"line",{x1:L,x2:w-R,y1:sy(v),y2:sy(v),stroke:v===0?C.mist:C.grid}); T(s,L-4,sy(v)+3,v,{"text-anchor":"end","font-size":9.5,fill:C.text2}); });
+    const bw = (w - L - R) / d.length;
+    d.forEach((r,i) => rbar(s, L + i*bw + 0.5, sy(Math.max(0,r.change_pp)), Math.max(1,bw-1), Math.abs(sy(r.change_pp)-sy(0)), r.change_pp<0?C.blue:C.terra,
+      `<b>${r.site_name}</b>${fmt(r["Pre-Reset"])}% → ${fmt(r["Post-Reset"])}% (${sgn(r.change_pp)} pp)`, false));
+    el(s,"line",{x1:L,x2:w-R,y1:sy(cp.change_pp),y2:sy(cp.change_pp),stroke:C.terra,"stroke-dasharray":"4 3"});
+    T(s, L+4, sy(cp.change_pp)-5, `comparator ${sgn(cp.change_pp)} pp`, {"font-size":9.5,fill:C.text2});
+    T(s, L+2, h-2, `▼ fell in ${q1.stores_down}`, {"font-size":9.5,fill:C.text2}); T(s, w-R, h-2, `rose in ${q1.stores_evaluated-q1.stores_down} ▲`, {"text-anchor":"end","font-size":9.5,fill:C.text2});
+  }
+}
+
+/* ================================ PAGE 2 ================================ */
+const q2 = D.q2_losing, q3 = D.q3_recruitment;
+const acc = Object.fromEntries(q3.by_source.map(r => [r.recruitment_source, r]));
+const ref = acc["Employee Referral"], jb = acc["Job Board"];
+const tech = q3.by_family.find(r => r.job_family === "Technology"), sto = q3.by_family.find(r => r.job_family === "Store Operations");
+const age = q2.by_age.find(r => r.age_band === "18-24");
+kpis("kpis2", [
+  {lbl:"Company voluntary turnover (33 months)", val:fmt(q1.company_vol_turnover_pct)+"%", delta:`${q1.company_vol_leavers.toLocaleString()} voluntary leavers`},
+  {lbl:"Voluntary leavers who went in year 1", val:fmt(q2.share_first_year_pct)+"%", delta:`<span class="bad">●</span> ${fmt(q2.share_first_6m_pct)}% inside 6 months`},
+  {lbl:"First-year resignation, cohort", val:fmt(q2.cohort_fy_resign_pct)+"%", delta:`${q2.cohort_hires.toLocaleString()} hires, Jan 2024–Sep 2025`},
+  {lbl:"Referral vs Job Board, year-1 resignation", val:`${fmt(ref.fy_resign_pct)}% / ${fmt(jb.fy_resign_pct)}%`, delta:`<span class="bad">${fmt(q2.source_spread_pp)} pp</span> spread across sources`},
+  {lbl:"18–24 voluntary turnover", val:fmt(age.vol_turnover_pct)+"%", delta:`<span class="bad">▲ ${fmt(age.vol_turnover_pct-q1.company_vol_turnover_pct)} pp</span> vs company`},
+  {lbl:"Median days to fill: Technology", val:tech.median+" d", delta:`vs ${sto.median} d Store Operations`},
+]);
+let chanMode = "fy";
+function drawChan(){
+  const cfg = {fy:["First-year resignation by recruitment source","% of cohort hires who resigned within 12 months","fy_resign_pct",x=>fmt(x)+"%", true],
+               acc:["Offer acceptance by external source","Offers accepted ÷ offers made, %","acceptance_pct",x=>fmt(x)+"%", false],
+               ttf:["Median days to fill by external source","Filled + Offer Accepted requisitions","median_ttf",x=>x+" d", true]}[chanMode];
+  document.getElementById("chan-title").textContent = cfg[0]; document.getElementById("chan-sub").textContent = cfg[1];
+  const rows = q3.by_source.slice().sort((a,b) => cfg[4] ? a[cfg[2]] - b[cfg[2]] : b[cfg[2]] - a[cfg[2]]);
+  const best = rows[0][cfg[2]];
+  hbars("c-chan", rows.map(r => ({label:r.recruitment_source, values:[r[cfg[2]]], tips:[`<b>${r.recruitment_source}</b>${cfg[3](r[cfg[2]])}`]})),
+        v => v === best ? C.blue : C.mist, {labelW:116, barH:16, fmt:cfg[3], min:0});
+}
+function drawP2(){
+  const tb = q2.tenure_at_exit;
+  vbars("c-tenure", tb.map(r => r.band.replace(" months","m").replace(" years","y")), [tb.map(r => r.pct)],
+        (v,i) => i < 3 ? C.terra : C.mist, {fmt:x => fmt(x,0)+"%", tips:(i) => `<b>${tb[i].band}</b>${fmt(tb[i].pct)}% of voluntary leavers`, tick:x => Math.round(x)+"%"});
+  drawChan();
+  const ab = q2.by_age;
+  vbars("c-age", ab.map(r => r.age_band.replace(" and over","+")), [ab.map(r => r.vol_turnover_pct)], () => C.plum,
+        {fmt:x => fmt(x,0)+"%", ref:q1.company_vol_turnover_pct, tips:i => `<b>${ab[i].age_band}</b>${fmt(ab[i].vol_turnover_pct)}% · avg headcount ${Math.round(ab[i].avg_headcount)}`, tick:x => Math.round(x)+"%"});
+  const fam = q3.by_family;
+  hbars("c-ttf", fam.map(r => ({label:r.job_family, values:[r.median], tips:[`<b>${r.job_family}</b>median ${r.median} days · mean ${fmt(r.mean)} · ${r.reqs} filled`]})),
+        v => v >= 38 ? C.terra : C.blue, {labelW:112, barH:14, fmt:x => x+" d"});
+  const rows = q3.by_source.slice().sort((a,b) => a.score_rank - b.score_rank);
+  const pill = (v, good, bad, f) => `<span class="pill ${v===good?"good":v===bad?"bad":""}">${f(v)}</span>`;
+  const mx = k => Math.max(...rows.map(r=>r[k])), mnn = k => Math.min(...rows.map(r=>r[k]));
+  document.getElementById("t-chan").innerHTML = `<table class="grid"><thead><tr><th>External source</th><th>Requisitions</th><th>Offers</th><th>Acceptance</th><th>Median days to fill</th><th>Apps per hire</th><th>Year-1 resignation</th><th>Rank</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${r.recruitment_source}</td><td>${r.reqs.toLocaleString()}</td><td>${r.offers.toLocaleString()}</td><td>${pill(r.acceptance_pct, mx("acceptance_pct"), mnn("acceptance_pct"), x=>fmt(x)+"%")}</td><td>${pill(r.median_ttf, mnn("median_ttf"), mx("median_ttf"), x=>x+" d")}</td><td>${fmt(r.apps_per_hire)}</td><td>${pill(r.fy_resign_pct, mnn("fy_resign_pct"), mx("fy_resign_pct"), x=>fmt(x)+"%")}</td><td>${r.score_rank}</td></tr>`).join("") + `</tbody></table>
+    <p class="note" style="margin:6px 0 0">Green pill = best, red pill = worst on that measure. Internal moves excluded. Year-1 resignation uses the colleague's original hiring channel (dim_employee).</p>`;
+}
+
+/* ================================ PAGE 3 ================================ */
+const q4 = D.q4_absence, q5 = D.q5_pay, md = D.model;
+const dcn = q4.by_type_shift.find(r => r.site_type === "Distribution Centre" && r.shift === "Night");
+const q1abs = q4.by_quarter.find(r => r.quarter_of_year === 1);
+const lr = md.results.find(r => r.model === md.best_model);
+kpis("kpis3", [
+  {lbl:"Company sickness absence rate", val:fmt(q4.company_rate_pct,2)+"%", delta:`long-term spells = ${fmt(q4.long_term_share_days_pct)}% of days lost`},
+  {lbl:"DC night-shift absence", val:fmt(dcn.rate_pct,2)+"%", delta:`<span class="bad">▲ ${fmt(dcn.vs_company_pp,1)} pp</span> vs company`},
+  {lbl:"Worst quarter: Q1 (Jan–Mar)", val:fmt(q1abs.rate_pct,2)+"%", delta:`<span class="warn">▲ ${fmt(q1abs.vs_company_pp,2)} pp</span> vs company`},
+  {lbl:"Median gender pay gap (base hourly)", val:fmt(q5.gap_median_pct)+"%", delta:`men £${q5.median_male.toFixed(2)} · women £${q5.median_female.toFixed(2)}`},
+  {lbl:"Gap after controlling for grade", val:fmt(-q5.adjusted[1]["female effect %"],1)+"%", delta:`<span class="good">●</span> not significant · grade explains ${q5.explained_by_grade_pct}%`, tip:"<b>OLS on log hourly pay</b>female coefficient with grade fixed effects, HC3 SEs"},
+  {lbl:"Risk model: top vs bottom fifth", val:md.tier_lift+"×", delta:`test ROC-AUC ${lr.test_roc_auc.toFixed(2)} (${md.best_model.split(" (")[0]})`},
+]);
+let absMode = "ts";
+function drawAbs(){
+  const comp = q4.company_rate_pct;
+  let rows, title, sub;
+  if (absMode === "ts"){ title = "Absence rate by site type × shift"; sub = "% of available days lost · dashed = company rate";
+    rows = q4.by_type_shift.slice().sort((a,b)=>b.rate_pct-a.rate_pct).map(r => ({label:`${r.site_type.replace("Distribution Centre","Dist. Centre")} · ${r.shift}`, v:r.rate_pct, tip:`<b>${r.site_type} · ${r.shift}</b>${fmt(r.rate_pct,2)}% (${sgn(r.vs_company_pp,2)} pp vs company)<br>${Math.round(r.lost).toLocaleString()} days lost`}));
+  } else if (absMode === "q"){ title = "Absence rate by quarter of year"; sub = "Same quarter pooled across 2024–2026 · dashed = company rate";
+    rows = q4.by_quarter.slice().sort((a,b)=>a.quarter_of_year-b.quarter_of_year).map(r => ({label:`Q${r.quarter_of_year}`, v:r.rate_pct, tip:`<b>Q${r.quarter_of_year}</b>${fmt(r.rate_pct,2)}% (${sgn(r.vs_company_pp,2)} pp vs company)`}));
+  } else { title = "Days lost by absence reason"; sub = "% of all working days lost";
+    rows = q4.reasons.slice().sort((a,b)=>b.share_days_pct-a.share_days_pct).map(r => ({label:r.absence_reason, v:r.share_days_pct, tip:`<b>${r.absence_reason}</b>${fmt(r.share_days_pct)}% of days lost · ${r.spells.toLocaleString()} spells`}));
+  }
+  document.getElementById("abs-title").textContent = title; document.getElementById("abs-sub").textContent = sub;
+  const isRate = absMode !== "r";
+  hbars("c-abs", rows.map(r => ({label:r.label, values:[r.v], tips:[r.tip]})), v => isRate ? (v > comp ? C.terra : C.blue) : C.plum,
+        {labelW:isRate?112:98, barH:15, fmt:x => isRate ? fmt(x,2)+"%" : fmt(x)+"%", ref:isRate?comp:undefined, refLabel:isRate?`company ${fmt(comp,2)}%`:undefined, axis:isRate});
+}
+function drawP3(){
+  drawAbs();
+  const g = q5.by_grade.filter(r => r.Male !== null && r.Male !== undefined && !isNaN(r.Male));
+  hbars("c-gapgrade", g.map(r => ({label:`${r.grade_code} (n=${r.n})`, values:[r.within_grade_gap_pct], tips:[`<b>${r.grade_code}</b>men £${r.Male.toFixed(2)} · women £${r.Female.toFixed(2)} · gap ${sgn(r.within_grade_gap_pct)}%`]})),
+        v => Math.abs(v) < 2 ? C.blue : C.terra, {labelW:78, barH:11, fmt:x => sgn(x)+"%", min:-6, max:6});
+  const gg = q5.by_grade;
+  vbars("c-mix", gg.map(r => r.grade_code), [gg.map(r => r.pct_female)], () => C.plum,
+        {max:110, fmt:x => fmt(x,0)+"%", ref:q5.pct_female, tick:x => Math.round(x)+"%", barW:22, tips:i => `<b>${gg[i].grade_code}</b>${fmt(gg[i].pct_female)}% women · headcount ${gg[i].n}`});
+  const t = md.tiers;
+  vbars("c-model", t.map(r => r.tier), [t.map(r => r.predicted_risk), t.map(r => r.actual_first_year_resign)], [C.mist, C.plum],
+        {max:80, fmt:x => fmt(x,0), tick:x => Math.round(x)+"%", barW:18, tips:(i,j) => `<b>${t[i].tier} risk</b>${j?"actual":"predicted"} ${fmt(j?t[i].actual_first_year_resign:t[i].predicted_risk)}% · ${t[i].hires} hires`});
+  document.getElementById("priorities").innerHTML = `<ol style="margin:4px 0 0;padding-left:18px">
+    <li><b>Keep the Store Rota &amp; Pay Reset, and test a version for the Contact Centre.</b> Store turnover fell ${fmt(-st.change_pp)} pp (${sgn(q1.did_pp)} pp after the comparator), pay and hours exits fell by about 70%, and store eNPS rose ${fmt(enps.Store["October 2025"]-enps.Store["October 2024"])} points. The Contact Centre now has the highest voluntary turnover of any site type (${fmt(q1.by_site_type.find(r=>r.site_type==="Contact Centre")["Post-Reset"])}% post-reset).</li>
+    <li><b>Fix the first year.</b> ${fmt(q2.share_first_year_pct)}% of voluntary leavers go in year 1. Shift hiring spend from Job Board/Agency (${fmt(jb.fy_resign_pct)}% / ${fmt(acc["Recruitment Agency"].fy_resign_pct)}% year-1 resignation) to a funded referral scheme (${fmt(ref.fy_resign_pct)}%, ${fmt(ref.acceptance_pct)}% acceptance), and use the risk model to target 30/60/90-day check-ins (top fifth resigns at ${fmt(t[4].actual_first_year_resign,0)}%).</li>
+    <li><b>Build store career paths.</b> Career Progression is now the #1 reason store colleagues resign (${fmt(q1.store_reasons.find(r=>r.reason==="Career Progression")["Post-Reset"])}% of leavers).</li>
+    <li><b>Target DC night-shift absence and Q1 winter.</b> Night shift loses ${fmt(dcn.rate_pct,1)}% of days; musculoskeletal and mental health cause half of all days lost.</li>
+    <li><b>Explain the ${fmt(q5.gap_median_pct)}% pay gap as structure.</b> It is about zero within grade; women are ${fmt(q5.by_grade[0].pct_female,0)}% of G1. Close it through progression out of G1 and recruiting women into DC roles, not through within-grade pay corrections.</li></ol>`;
+}
+
+/* ---------- wiring ---------- */
+const drawn = {};
+function show(p){
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.page === p));
+  document.querySelectorAll(".page").forEach(s => s.classList.toggle("active", s.id === p));
+  ({p1:drawP1, p2:drawP2, p3:drawP3})[p](); drawn[p] = true;
+}
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => show(t.dataset.page)));
+document.querySelectorAll("[data-slicer]").forEach(g => g.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  g.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  const k = g.dataset.slicer, v = b.dataset.v;
+  if (k === "trend"){ trendMode = v; drawTrend(); } if (k === "chan"){ chanMode = v; drawChan(); } if (k === "abs"){ absMode = v; drawAbs(); }
+}));
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => show(document.querySelector(".page.active").id), 120); });
+show("p1");
+</script>
+</body>
+</html>

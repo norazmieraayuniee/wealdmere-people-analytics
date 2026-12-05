@@ -1,0 +1,65 @@
+location_id,site_code,site_name,site_type,region,store_format,planned_headcount,opened_date,comparison_group,is_reset_site,opened_in_window
+1,HO01,Peterborough Head Office,Head Office,East of England,Not Applicable,241,1994-03-07,Head Office,0,0
+2,DC01,Daventry Distribution Centre,Distribution Centre,East Midlands,Not Applicable,280,2006-09-04,Comparator (DC + CC),0,0
+3,DC02,Doncaster Distribution Centre,Distribution Centre,Yorkshire and The Humber,Not Applicable,280,2014-05-12,Comparator (DC + CC),0,0
+4,CC01,Sunderland Contact Centre,Contact Centre,North East,Not Applicable,218,2011-02-14,Comparator (DC + CC),0,0
+5,ST001,Glasgow,Store,Scotland,Large Format,42,2003-04-12,Reset (Stores),1,0
+6,ST002,Edinburgh,Store,Scotland,Standard,30,2005-10-01,Reset (Stores),1,0
+7,ST003,Aberdeen,Store,Scotland,Standard,30,2009-03-21,Reset (Stores),1,0
+8,ST004,Dundee,Store,Scotland,Compact,19,2016-06-04,Reset (Stores),1,0
+9,ST005,Inverness,Store,Scotland,Compact,19,2018-09-15,Reset (Stores),1,0
+10,ST006,Newcastle upon Tyne,Store,North East,Large Format,42,1999-11-06,Reset (Stores),1,0
+11,ST007,Sunderland,Store,North East,Standard,30,2007-04-14,Reset (Stores),1,0
+12,ST008,Middlesbrough,Store,North East,Standard,30,2010-08-28,Reset (Stores),1,0
+13,ST009,Manchester,Store,North West,Large Format,42,1996-05-18,Reset (Stores),1,0
+14,ST010,Liverpool,Store,North West,Large Format,42,1998-03-28,Reset (Stores),1,0
+15,ST011,Preston,Store,North West,Standard,30,2004-07-10,Reset (Stores),1,0
+16,ST012,Warrington,Store,North West,Large Format,42,2001-09-22,Reset (Stores),1,0
+17,ST013,Stockport,Store,North West,Standard,30,2006-02-25,Reset (Stores),1,0
+18,ST014,Bolton,Store,North West,Standard,30,2008-10-18,Reset (Stores),1,0
+19,ST015,Carlisle,Store,North West,Compact,19,2017-04-08,Reset (Stores),1,0
+20,ST016,Leeds,Store,Yorkshire and The Humber,Large Format,42,1997-09-13,Reset (Stores),1,0
+21,ST017,Sheffield,Store,Yorkshire and The Humber,Large Format,42,2000-04-15,Reset (Stores),1,0
+22,ST018,York,Store,Yorkshire and The Humber,Standard,30,2005-06-11,Reset (Stores),1,0
+23,ST019,Hull,Store,Yorkshire and The Humber,Standard,30,2009-11-07,Reset (Stores),1,0
+24,ST020,Bradford,Store,Yorkshire and The Humber,Standard,30,2012-03-17,Reset (Stores),1,0
+25,ST021,Doncaster,Store,Yorkshire and The Humber,Compact,19,2019-05-25,Reset (Stores),1,0
+26,ST022,Nottingham,Store,East Midlands,Large Format,42,1998-10-10,Reset (Stores),1,0
+27,ST023,Leicester,Store,East Midlands,Large Format,42,2002-05-04,Reset (Stores),1,0
+28,ST024,Derby,Store,East Midlands,Standard,30,2006-09-30,Reset (Stores),1,0
+29,ST025,Lincoln,Store,East Midlands,Standard,30,2011-04-02,Reset (Stores),1,0
+30,ST026,Northampton,Store,East Midlands,Standard,30,2013-08-17,Reset (Stores),1,0
+31,ST027,Birmingham,Store,West Midlands,Large Format,42,1996-11-16,Reset (Stores),1,0
+32,ST028,Coventry,Store,West Midlands,Large Format,42,2003-10-04,Reset (Stores),1,0
+33,ST029,Wolverhampton,Store,West Midlands,Standard,30,2007-07-21,Reset (Stores),1,0
+34,ST030,Stoke-on-Trent,Store,West Midlands,Standard,30,2010-02-27,Reset (Stores),1,0
+35,ST031,Worcester,Store,West Midlands,Compact,19,2015-10-17,Reset (Stores),1,0
+36,ST032,Telford,Store,West Midlands,Standard,30,2014-04-26,Reset (Stores),1,0
+37,ST033,Cardiff,Store,Wales,Large Format,42,2001-03-31,Reset (Stores),1,0
+38,ST034,Swansea,Store,Wales,Standard,30,2008-05-17,Reset (Stores),1,0
+39,ST035,Newport,Store,Wales,Compact,19,2018-03-24,Reset (Stores),1,0
+40,ST036,Norwich,Store,East of England,Large Format,42,1999-04-24,Reset (Stores),1,0
+41,ST037,Cambridge,Store,East of England,Standard,30,2004-11-13,Reset (Stores),1,0
+42,ST038,Peterborough,Store,East of England,Standard,30,1995-09-09,Reset (Stores),1,0
+43,ST039,Ipswich,Store,East of England,Standard,30,2009-06-20,Reset (Stores),1,0
+44,ST040,Chelmsford,Store,East of England,Compact,19,2016-11-12,Reset (Stores),1,0
+45,ST041,Colchester,Store,East of England,Compact,19,2020-09-19,Reset (Stores),1,0
+46,ST042,Croydon,Store,London,Standard,30,2002-08-31,Reset (Stores),1,0
+47,ST043,Kingston upon Thames,Store,London,Compact,19,2012-10-27,Reset (Stores),1,0
+48,ST044,Romford,Store,London,Standard,30,2006-04-29,Reset (Stores),1,0
+49,ST045,Enfield,Store,London,Compact,19,2017-11-25,Reset (Stores),1,0
+50,ST046,Hammersmith,Store,London,Compact,19,2021-04-17,Reset (Stores),1,0
+51,ST047,Reading,Store,South East,Large Format,42,2000-10-21,Reset (Stores),1,0
+52,ST048,Milton Keynes,Store,South East,Standard,30,2024-10-05,Reset (Stores),1,1
+53,ST049,Southampton,Store,South East,Large Format,42,2003-02-22,Reset (Stores),1,0
+54,ST050,Brighton,Store,South East,Compact,19,2013-05-11,Reset (Stores),1,0
+55,ST051,Oxford,Store,South East,Compact,19,2015-03-14,Reset (Stores),1,0
+56,ST052,Guildford,Store,South East,Compact,19,2019-10-12,Reset (Stores),1,0
+57,ST053,Maidstone,Store,South East,Standard,30,2007-09-08,Reset (Stores),1,0
+58,ST054,Basingstoke,Store,South East,Standard,30,2011-11-19,Reset (Stores),1,0
+59,ST055,Bristol,Store,South West,Large Format,42,1998-06-27,Reset (Stores),1,0
+60,ST056,Exeter,Store,South West,Standard,30,2005-03-19,Reset (Stores),1,0
+61,ST057,Plymouth,Store,South West,Standard,30,2008-11-29,Reset (Stores),1,0
+62,ST058,Swindon,Store,South West,Large Format,42,2002-11-02,Reset (Stores),1,0
+63,ST059,Gloucester,Store,South West,Compact,19,2022-03-26,Reset (Stores),1,0
+64,ST060,Belfast,Store,Northern Ireland,Large Format,42,2004-09-25,Reset (Stores),1,0

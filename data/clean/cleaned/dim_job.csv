@@ -1,0 +1,58 @@
+job_id,job_title,job_family,grade_id,is_manager
+1,Customer Assistant,Store Operations,1,False
+2,Stockroom Assistant,Store Operations,1,False
+3,Design Consultant,Store Operations,2,False
+4,Store Team Leader,Store Operations,3,True
+5,Deputy Store Manager,Store Operations,4,True
+6,Store Manager,Store Operations,5,True
+7,Regional Manager,Store Operations,6,True
+8,Retail Support Coordinator,Store Operations,3,False
+9,Store Operations Support Manager,Store Operations,5,True
+10,Retail Director,Store Operations,7,True
+11,Warehouse Operative,Logistics,2,False
+12,Inventory Controller,Logistics,2,False
+13,Maintenance Technician,Logistics,3,False
+14,Warehouse Team Leader,Logistics,3,True
+15,Shift Manager,Logistics,5,True
+16,Distribution Centre General Manager,Logistics,6,True
+17,Transport Planner,Logistics,3,False
+18,Transport Manager,Logistics,5,True
+19,Supply Chain Director,Logistics,7,True
+20,Customer Service Advisor,Customer Service,2,False
+21,Customer Service Team Leader,Customer Service,3,True
+22,Quality and Training Coach,Customer Service,3,False
+23,Resource Planner,Customer Service,4,False
+24,Contact Centre Operations Manager,Customer Service,5,True
+25,Contact Centre Manager,Customer Service,6,True
+26,Assistant Buyer,Commercial,4,False
+27,Buyer,Commercial,5,False
+28,Buying Manager,Commercial,6,True
+29,Merchandise Analyst,Commercial,4,False
+30,Merchandiser,Commercial,5,False
+31,Merchandising Manager,Commercial,6,True
+32,Marketing Executive,Commercial,4,False
+33,eCommerce Executive,Commercial,4,False
+34,Marketing Manager,Commercial,6,True
+35,Commercial Director,Commercial,7,True
+36,IT Service Desk Analyst,Technology,3,False
+37,IT Service Manager,Technology,5,True
+38,Data Analyst,Technology,4,False
+39,Data Engineer,Technology,5,False
+40,Data Manager,Technology,6,True
+41,Software Engineer,Technology,5,False
+42,Infrastructure Engineer,Technology,5,False
+43,Engineering Manager,Technology,6,True
+44,Technology Director,Technology,7,True
+45,Administrator,Support Functions,2,False
+46,HR Advisor,Support Functions,4,False
+47,HR Manager,Support Functions,6,True
+48,Recruiter,Support Functions,3,False
+49,Talent Acquisition Manager,Support Functions,5,True
+50,Learning and Development Coordinator,Support Functions,3,False
+51,Learning Manager,Support Functions,5,True
+52,Finance Analyst,Support Functions,4,False
+53,Finance Manager,Support Functions,6,True
+54,Payroll Manager,Support Functions,5,True
+55,Finance Director,Support Functions,7,True
+56,People Director,Support Functions,7,True
+57,Chief Executive,Support Functions,8,True
